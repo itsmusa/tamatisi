@@ -1,5 +1,5 @@
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
@@ -47,10 +47,22 @@ impl Settings {
 }
 
 pub fn path() -> Result<PathBuf, String> {
-    let appdata = std::env::var_os("APPDATA").ok_or_else(|| "APPDATA is not set".to_string())?;
-    Ok(PathBuf::from(appdata)
-        .join("PomodoroPill")
-        .join("settings.json"))
+    let base = dirs::config_dir().ok_or_else(|| "config directory unavailable".to_string())?;
+    Ok(base.join("tamatisi").join("settings.json"))
+}
+
+fn read(path: &Path) -> Result<Settings, String> {
+    match fs::read_to_string(path) {
+        Ok(text) => {
+            let mut settings =
+                serde_json::from_str::<Settings>(text.trim_start_matches('\u{feff}'))
+                    .map_err(|err| format!("parse {}: {err}", path.display()))?;
+            settings.sanitize();
+            Ok(settings)
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(Settings::default()),
+        Err(err) => Err(format!("read {}: {err}", path.display())),
+    }
 }
 
 pub fn load() -> Settings {
@@ -62,53 +74,22 @@ pub fn load() -> Settings {
         }
     };
 
-    match fs::read_to_string(&path) {
-        Ok(text) => {
-            let text = text.trim_start_matches('\u{feff}');
-            match serde_json::from_str::<Settings>(text) {
-                Ok(mut settings) => {
-                    settings.sanitize();
-                    settings
-                }
-                Err(err) => {
-                    eprintln!("settings file is corrupt ({}): {err}", path.display());
-                    Settings::default()
-                }
-            }
-        }
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Settings::default(),
+    match read(&path) {
+        Ok(settings) => settings,
         Err(err) => {
-            eprintln!("failed to read settings file ({}): {err}", path.display());
+            eprintln!("cannot read settings: {err}");
             Settings::default()
         }
     }
 }
 
+/// Loads the file for a read-modify-write update. Unlike `load`, a corrupt
+/// file is an error so a save cannot replace recoverable data with defaults.
+pub fn load_for_update() -> Result<Settings, String> {
+    read(&path()?)
+}
+
 pub fn save(settings: &Settings) -> Result<(), String> {
-    write(settings)
-}
-
-pub fn save_position(position: Position) -> Result<(), String> {
-    let mut settings = load();
-    settings.pos = Some(position);
-    write(&settings)
-}
-
-pub fn clear_position() -> Result<(), String> {
-    let mut settings = load();
-    settings.pos = None;
-    write(&settings)
-}
-
-pub fn ensure_file() -> Result<PathBuf, String> {
-    let path = path()?;
-    if !path.exists() {
-        write(&Settings::default())?;
-    }
-    Ok(path)
-}
-
-fn write(settings: &Settings) -> Result<(), String> {
     let path = path()?;
     let parent = path
         .parent()
@@ -124,6 +105,20 @@ fn write(settings: &Settings) -> Result<(), String> {
     fs::write(&temp, text).map_err(|err| format!("write settings temporary file: {err}"))?;
     fs::rename(&temp, &path).map_err(|err| format!("replace settings file: {err}"))?;
     Ok(())
+}
+
+pub fn save_position(position: Position) -> Result<(), String> {
+    let mut settings = load_for_update()?;
+    settings.pos = Some(position);
+    save(&settings)
+}
+
+pub fn ensure_file() -> Result<PathBuf, String> {
+    let path = path()?;
+    if !path.exists() {
+        save(&Settings::default())?;
+    }
+    Ok(path)
 }
 
 #[cfg(test)]
@@ -148,5 +143,21 @@ mod tests {
         settings.volume = -1.0;
         settings.sanitize();
         assert!(settings.volume.abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn read_rejects_corrupt_json_and_defaults_a_missing_file() {
+        let dir =
+            std::env::temp_dir().join(format!("tamatisi-settings-read-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+
+        let missing = dir.join("missing.json");
+        assert_eq!(read(&missing).unwrap().focus_min, 25);
+
+        let corrupt = dir.join("corrupt.json");
+        fs::write(&corrupt, "not json").unwrap();
+        assert!(read(&corrupt).is_err());
+
+        fs::remove_dir_all(&dir).unwrap();
     }
 }

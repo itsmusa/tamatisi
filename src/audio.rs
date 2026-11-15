@@ -8,8 +8,8 @@ use rodio::{Decoder, DeviceSinkBuilder, Player};
 use crate::engine::Phase;
 use crate::settings::Settings;
 
-const FOCUS_END: &[u8] = include_bytes!("../sounds/focus_end.wav");
-const BREAK_END: &[u8] = include_bytes!("../sounds/break_end.wav");
+const FOCUS_END: &[u8] = include_bytes!("../assets/sounds/focus_end.wav");
+const BREAK_END: &[u8] = include_bytes!("../assets/sounds/break_end.wav");
 
 pub fn spawn(settings: Arc<Mutex<Settings>>) -> Sender<Phase> {
     let (tx, rx) = mpsc::channel();

@@ -1,6 +1,6 @@
 //! Pure timer state machine. See docs/DESIGN.md.
 //!
-//! This module has no Tauri, I/O, or clock access: every method that needs the
+//! This module has no UI, I/O, or clock access: every method that needs the
 //! current time takes it as an `Instant` parameter.
 
 use std::time::{Duration, Instant};
@@ -66,15 +66,6 @@ impl Engine {
             deadline: None,
             idle_since: None,
             last_tick: None,
-        }
-    }
-
-    #[allow(dead_code)] // wired up by settings in M6
-    pub fn set_config(&mut self, cfg: Config) {
-        self.cfg = cfg;
-        if self.status == Status::Ready {
-            self.remaining = self.phase_len(self.phase);
-            self.deadline = None;
         }
     }
 

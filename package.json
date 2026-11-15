@@ -1,20 +1,12 @@
 {
-  "name": "pomodoro-pill",
+  "name": "tamatisi",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "tauri": "tauri"
-  },
-  "dependencies": {
-    "@tauri-apps/api": "^2.0.0"
-  },
-  "devDependencies": {
-    "@tauri-apps/cli": "^2.0.0",
-    "typescript": "^5.0.0",
-    "vite": "^7.0.0"
+    "dev": "cargo run",
+    "build": "cargo build --release",
+    "start": "cargo run --release",
+    "check": "cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
   }
 }

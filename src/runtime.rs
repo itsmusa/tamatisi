@@ -1,9 +1,8 @@
+use eframe::egui;
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
-
-use tauri::{AppHandle, Emitter};
 
 use crate::engine::{Engine, Event, Phase, Snapshot};
 
@@ -15,11 +14,10 @@ pub enum RuntimeSignal {
     Toggle,
 }
 
-/// Starts the 250 ms tick loop. The loop owns no Tauri state during the lock;
-/// it clones the snapshot, drops the guard, then emits.
 pub fn spawn_tick_loop(
-    app: AppHandle,
+    ctx: egui::Context,
     engine: Arc<Mutex<Engine>>,
+    flash: Arc<Mutex<Option<Phase>>>,
     signal_rx: Receiver<RuntimeSignal>,
     audio_tx: Sender<Phase>,
 ) {
@@ -47,23 +45,23 @@ pub fn spawn_tick_loop(
             };
 
             if last_snapshot.as_ref() != Some(&snapshot) {
-                if let Err(err) = app.emit("engine://snapshot", &snapshot) {
-                    eprintln!("failed to emit snapshot: {err}");
-                }
                 last_snapshot = Some(snapshot);
+                ctx.request_repaint();
             }
 
             for event in events {
                 if let Event::PhaseEnded(phase) = event {
-                    if let Err(err) = app.emit("engine://phase_ended", phase) {
-                        eprintln!("failed to emit phase end: {err}");
+                    if let Ok(mut slot) = flash.lock() {
+                        *slot = Some(phase);
                     }
                     if let Err(err) = audio_tx.send(phase) {
                         eprintln!("audio channel is closed: {err}");
                     }
+                    ctx.request_repaint();
                 }
             }
 
+            ctx.request_repaint_after(TICK_INTERVAL);
             thread::sleep(TICK_INTERVAL);
         }
     });
