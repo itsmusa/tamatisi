@@ -1,0 +1,6 @@
+[
+ {"command":"page.select","params":{"index":1}},
+ {"command":"style.detach","params":{"ids":[179],"which":"text"}},
+ {"command":"node.set","params":{"ids":[179],"props":{"fontFamily":"Gaegu","fontStyle":"Bold","fontSize":24,"lineHeight":28,"letterSpacing":0,"y":44,"name":"Dial value"}}},
+ {"command":"node.get","params":{"id":179,"fields":["characters","fontFamily","fontStyle","fontSize","width","height","x","y","textAlign"]}}
+]

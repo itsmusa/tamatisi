@@ -1,0 +1,45 @@
+name: Bug report
+description: Something doesn't work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Please check the Troubleshooting section of the README first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start Tamatisi
+        2. Click Start
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tamatisi version or commit
+      placeholder: 0.1.0 or a commit hash
+    validations:
+      required: true
+  - type: input
+    id: desktop
+    attributes:
+      label: Distro and desktop
+      description: Include X11 or Wayland (XWayland), and the compositor or window manager.
+      placeholder: Ubuntu 26.04, GNOME 50 on Wayland (XWayland)
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Terminal output
+      description: Run `tamatisi` from a terminal and paste what it prints. Remove anything private.
+      render: text

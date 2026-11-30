@@ -1,0 +1,27 @@
+[
+ {"command":"page.select","params":{"index":2}},
+ {"command":"file.import","as":"g","params":{"path":"/tmp/fc/svg/grip.svg","x":0,"y":0}},
+ {"command":"node.set","params":{"ids":[{"$ref":"g"}],"props":{"name":"Icon/Grip","fills":[]}}},
+ {"command":"component.create","as":"gc","params":{"ids":[{"$ref":"g"}]}},
+ {"command":"node.find","as":"set","params":{"name":"Set","type":"frame"}},
+ {"command":"node.create","as":"cell","params":{"type":"frame","name":"Grip","parent":{"$ref":"set","field":"ids/0"},"width":88,"select":false,"props":{"layout":"vertical","gap":10,"crossAlign":"center","sizingH":"fixed","sizingV":"hug","fills":[]}}},
+ {"command":"node.create","as":"lbl","params":{"type":"text","name":"Grip","text":"Grip","parent":{"$ref":"cell"},"select":false}},
+ {"command":"style.apply","params":{"ids":[{"$ref":"lbl"}],"style":"Caption"}},
+ {"command":"node.set","params":{"ids":[{"$ref":"lbl"}],"props":{"fill":{"$var":"Text 2"}}}},
+ {"command":"node.reparent","params":{"ids":[{"$ref":"gc"}],"parent":{"$ref":"cell"},"index":0}},
+
+ {"command":"page.select","params":{"index":1}},
+ {"command":"edit.delete","params":{"ids":[178]}},
+ {"command":"node.set","params":{"ids":[179],"props":{"y":48}}},
+ {"command":"node.find","as":"nav","params":{"name":"Nav","type":"frame"}},
+ {"command":"node.set","params":{"ids":{"$ref":"nav","field":"ids"},"props":{"y":752}}},
+ {"command":"node.find","as":"ro","params":{"name":"Reorder","type":"frame"}},
+ {"command":"edit.delete","params":{"ids":{"$ref":"ro","field":"ids"}}},
+ {"command":"node.find","as":"row","params":{"name":"Task 2 (hover)","type":"frame"}},
+ {"command":"instance.create","as":"gi","params":{"component":{"$ref":"gc"},"parent":{"$ref":"row","field":"ids/0"}}},
+ {"command":"node.set","params":{"ids":[{"$ref":"gi"}],"props":{"name":"Grip"}}},
+ {"command":"transform.scale","params":{"ids":[{"$ref":"gi"}],"factor":0.6666667}},
+ {"command":"node.find","as":"gv","params":{"root":{"$ref":"gi"},"type":"vector"}},
+ {"command":"node.set","params":{"ids":{"$ref":"gv","field":"ids"},"props":{"fill":{"$var":"Text 3"}}}},
+ {"command":"node.reparent","params":{"ids":[{"$ref":"gi"}],"parent":{"$ref":"row","field":"ids/0"},"index":0}}
+]

@@ -4,3 +4,5 @@
 *.ico binary
 *.wav binary
 *.ttf binary
+*.gif binary
+*.figcraft binary

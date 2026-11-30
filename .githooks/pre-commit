@@ -1,0 +1,13 @@
+#!/bin/sh
+# Block third-party material and art derived from it. The repo is public.
+# Enable with: git config core.hooksPath .githooks   (or: bun run setup)
+
+blocked=$(git diff --cached --name-only --diff-filter=ACMR |
+  grep -E '^(references/|design/traces/|design/illustrations/)')
+
+if [ -n "$blocked" ]; then
+  echo "pre-commit: these paths must not be committed (third-party or derived material):" >&2
+  echo "$blocked" | sed 's/^/  /' >&2
+  echo "Unstage them with: git restore --staged <path>" >&2
+  exit 1
+fi

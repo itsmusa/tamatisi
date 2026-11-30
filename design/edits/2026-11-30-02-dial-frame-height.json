@@ -1,0 +1,5 @@
+[
+ {"command":"page.select","params":{"index":1}},
+ {"command":"node.find","as":"t","params":{"name":"Timer dial","type":"frame"}},
+ {"command":"node.set","params":{"ids":{"$ref":"t","field":"ids"},"props":{"height":132}}}
+]

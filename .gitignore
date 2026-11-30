@@ -1,8 +1,28 @@
-# Dependencies
-node_modules/
-
 # Rust build output
 /target/
+**/*.rs.bk
+
+# Profiling output
+perf.data
+perf.data.old
+flamegraph.svg
+
+# Dependencies (Bun only runs scripts; nothing is installed)
+node_modules/
+
+# Third-party references, backups and previews: never published
+# (figcraft_apply.py writes backups and previews in here)
+/references/
+
+# Art that closely follows the third-party mock-ups: keep local until redrawn
+/design/illustrations/
+/design/traces/
+
+# Python (design/tools)
+__pycache__/
+*.pyc
+.venv/
+venv/
 
 # Local environment
 .env
@@ -16,6 +36,9 @@ node_modules/
 # Editor and OS files
 .vscode/
 .idea/
+*.swp
+*.swo
+*~
 .DS_Store
 Thumbs.db
 desktop.ini

@@ -1,10 +1,11 @@
-# Design
+# Architecture
 
 Tamatisi is a Linux-only desktop timer built in Rust. `eframe`/`egui` draws the
 pill; there is no webview or JavaScript. Rust owns the timer, settings,
 X11 window behavior, audio, tray, hotkey, and session events.
 
-For installation and day-to-day use, see [`README.md`](../README.md).
+For installation and day-to-day use, see [`README.md`](../README.md). The visual
+design system (tokens, icons, the FigCraft file) is in [`design/`](../design/README.md).
 
 ## Overview
 
@@ -39,6 +40,7 @@ the app makes no network requests.
 | `src/fonts.rs` | Bundled Inter and JetBrains Mono faces |
 | `src/events.rs` | `AppEvent` shared by tray, hotkey, session, instance |
 | `assets/` | Fonts, sounds, icons |
+| `design/` | Design system: tokens, icons, FigCraft file, tools |
 
 ## Runtime flow
 

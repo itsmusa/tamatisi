@@ -1,0 +1,7 @@
+[
+ {"command":"page.select","params":{"index":1}},
+ {"command":"node.find","as":"row","params":{"name":"Task 2 (hover)","type":"frame"}},
+ {"command":"node.find","as":"acts","params":{"name":"Actions","type":"frame"}},
+ {"command":"node.find","as":"gi","params":{"root":{"$ref":"row","field":"ids/0"},"name":"Grip","type":"instance"}},
+ {"command":"node.reparent","params":{"ids":{"$ref":"gi","field":"ids"},"parent":{"$ref":"acts","field":"ids/0"}}}
+]

@@ -236,6 +236,21 @@ cargo test
 The tests cover the timer state machine, settings sanitizing, embedded sounds,
 autostart quoting, and the Start/Stop interaction.
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) first, and follow the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as
+described in [SECURITY.md](SECURITY.md). Coding agents start with
+[AGENTS.md](AGENTS.md).
+
+| Doc | What |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | How the app is put together |
+| [docs/decisions.md](docs/decisions.md) | Product and design decisions, with reasons |
+| [design/README.md](design/README.md) | Design system: tokens, icons, FigCraft file |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

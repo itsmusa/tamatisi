@@ -1,0 +1,23 @@
+name: Feature or design idea
+description: Suggest a change to how Tamatisi works or looks
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Tamatisi stays small on purpose. Describe the problem first; the solution can come later.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How it could work. Sketches or screenshots welcome (your own work only).
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

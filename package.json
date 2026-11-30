@@ -7,6 +7,10 @@
     "dev": "cargo run",
     "build": "cargo build --release",
     "start": "cargo run --release",
-    "check": "cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
+    "check": "cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test",
+    "setup": "git config core.hooksPath .githooks",
+    "icons": "python3 design/tools/normalise_traces.py && python3 design/tools/brush.py && python3 design/tools/build_sprite.py",
+    "design:render": "python3 design/tools/figcraft_apply.py --render",
+    "design:apply": "python3 design/tools/figcraft_apply.py"
   }
 }
