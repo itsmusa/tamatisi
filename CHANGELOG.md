@@ -10,8 +10,6 @@ Notable changes to Tamatisi. The format follows
 
 - Every focus block that reaches 0:00 is recorded in
   `~/.local/share/tamatisi/history.jsonl` (for the coming stats screen).
-- CI: a GitHub Actions workflow runs `cargo fmt --check`, clippy and the tests
-  on every push and pull request to `main`.
 - Settings store the app mode (`window` or `pill`), a separate window position,
   a daily goal (1–12 blocks) and a Reduce motion flag. Existing
   `settings.json` files load unchanged.
