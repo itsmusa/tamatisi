@@ -17,6 +17,7 @@ desktop window with hand-drawn icons, designed in FigCraft.
 | `assets/` | Fonts, sounds and icons the binary embeds with `include_bytes!` | |
 | `design/` | Design system: tokens, icons, FigCraft file, tools, edit log | [design/README.md](design/README.md), [design/AGENTS.md](design/AGENTS.md) |
 | `docs/decisions.md` | Product and design decisions, with reasons | |
+| `docs/plans/redesign/` | The redesign, built story by story. Start with its README | [docs/plans/redesign/README.md](docs/plans/redesign/README.md) |
 | `docs/workflows/` | Step-by-step guides: editing the FigCraft file, making icons | |
 | `references/` | Third-party mock-ups, backups and previews. **Git-ignored. Local only** | |
 
@@ -26,7 +27,7 @@ desktop window with hand-drawn icons, designed in FigCraft.
 bun run setup        # once per clone: turns on the git hooks in .githooks/
 bun run check        # cargo fmt --check, clippy -D warnings, cargo test
 bun run dev          # run the app (needs an X11 or XWayland display)
-bun run icons        # rebuild design/icons from traces + brush, then the sprite
+bun run icons        # rebuild design/icons from traces + brush
 bun run design:render  # render every FigCraft page to references/previews/
 ```
 
@@ -42,11 +43,13 @@ and `figcraft-cli`.
 
 ## Rules
 
-**Never publish third-party material.** The repo is public.
-- Never commit or force-add anything under `references/`,
-  `design/traces/` or `design/illustrations/`. They follow third-party
-  mock-ups. The pre-commit hook enforces this.
-- Don't copy layouts, art or text from the mock-ups verbatim. Use them as cues.
+**Keep local-only material out of git.** The repo is public.
+- Never commit or force-add anything under `references/` (third-party
+  mock-ups, backups, previews) or `design/private/` (a backup of the design
+  file). The pre-commit hook enforces this.
+- The maintainer's own art (`design/illustrations/`, `design/traces/`, the
+  mascot and the tomato timer) is part of the design and is committed. Never
+  replace or restyle it.
 
 **Code**
 - `engine.rs` stays pure: no I/O, and it never calls `Instant::now()`; every
@@ -63,8 +66,10 @@ and `figcraft-cli`.
 - Never write `design/tamatisi.figcraft` while the FigCraft app is running.
   Make changes with an edit script and `design/tools/figcraft_apply.py`.
   See [docs/workflows/figcraft-edit.md](docs/workflows/figcraft-edit.md).
+- Commit `design/tamatisi.figcraft` only at the end of a milestone, in its own
+  commit. Previews and generated edit JSON stay local.
 - Generated files are rebuilt, not hand-edited: `design/icons/*.svg` (from
-  `brush.py` or `normalise_traces.py`) and `design/icons/sprite.svg`.
+  `brush.py` or `normalise_traces.py`).
 
 **Changes**
 - Record user-visible changes under "Unreleased" in [CHANGELOG.md](CHANGELOG.md).

@@ -14,7 +14,8 @@ reviewable file in `design/edits/`.
    figcraft-cli commands | less          # every command and its parameters
    ```
    For layer ids, run a script with `node.find` (by `name`, `type` or `text`).
-3. **Write the script** as `design/edits/YYYY-MM-DD-NN-description.json`.
+3. **Write the generator** as `design/edits/YYYY-MM-DD-NN-description.generator.py`.
+   It writes its JSON to `references/edits/YYYY-MM-DD-NN-description.json`.
 4. **Preview it:**
    ```bash
    python3 design/tools/figcraft_apply.py --dry-run design/edits/<file>.json
@@ -43,7 +44,8 @@ A JSON array of steps, run as one all-or-nothing undo step:
 - `"as": "name"` names a step's result. `{"$ref": "name"}` uses its id;
   `{"$ref": "name", "field": "ids/0"}` picks a field from the result.
 - `{"$var": "Ink"}` binds a colour to a variable instead of a raw hex.
-- Pages are selected by index: 0 Foundations, 1 Screens, 2 Icons.
+- Pages are selected by index, in the order `page.list` returns them: 0 Icons,
+  1 Screens, 2 Foundations, 3 Pill. `page.add` puts a new page at the end.
 
 ## Gotchas
 

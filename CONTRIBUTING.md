@@ -57,13 +57,15 @@ yourself.
 - The FigCraft file is changed with edit scripts; see
   [docs/workflows/figcraft-edit.md](docs/workflows/figcraft-edit.md).
 - UI copy is in English, for a light theme in a small desktop window.
+- Commit `design/tamatisi.figcraft` only at the end of a milestone, in its
+  own commit. Previews and generated edit JSON stay local.
 - Record design decisions in [docs/decisions.md](docs/decisions.md).
 
 ## What not to commit
 
-The repo is public. Never commit third-party material or art copied from it:
-`references/`, `design/traces/` and `design/illustrations/` are git-ignored, and
-the pre-commit hook rejects them if they are forced in. New fonts or images
+The repo is public. `references/` (third-party mock-ups, previews, backups) and
+`design/private/` are git-ignored, and the pre-commit hook rejects them if they
+are forced in. The maintainer's own art in `design/` is committed. New fonts or images
 must have a license that allows redistribution; add the license file next to
 them (as in `assets/fonts/`).
 

@@ -2,10 +2,14 @@
 /target/
 **/*.rs.bk
 
-# Profiling output
+# Profiling and coverage output
 perf.data
 perf.data.old
 flamegraph.svg
+*.profraw
+*.profdata
+/coverage/
+lcov.info
 
 # Dependencies (Bun only runs scripts; nothing is installed)
 node_modules/
@@ -14,15 +18,28 @@ node_modules/
 # (figcraft_apply.py writes backups and previews in here)
 /references/
 
-# Art that closely follows the third-party mock-ups: keep local until redrawn
-/design/illustrations/
-/design/traces/
+# FigCraft scratch and backup copies next to the design file.
+# design/tamatisi.figcraft itself is tracked; render to references/previews/.
+/design/*.figcraft.bak
+/design/*.figcraft~
+/design/*-copy.figcraft
+
+# Untouched backup of the design file before the cleanup (local only)
+/design/private/
+
+# Generated edit JSON: rebuilt on demand in references/edits/ (R3).
+# Hand-written edits 02-07 stay tracked.
+/design/edits/*.json
+!/design/edits/2026-11-30-0[2-7]-*.json
 
 # Python (design/tools)
 __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
 # Local environment
 .env
@@ -32,6 +49,9 @@ venv/
 
 # Logs
 *.log
+
+# Coding agents: local, per-machine settings
+.claude/settings.local.json
 
 # Editor and OS files
 .vscode/

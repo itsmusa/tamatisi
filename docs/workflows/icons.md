@@ -21,7 +21,7 @@ edit them by hand.
    bun run icons
    ```
    This runs `normalise_traces.py` (skipped if `design/traces/` is missing),
-   `brush.py`, then `build_sprite.py`.
+   `brush.py`.
 3. Review at 96 px and 24 px:
    ```bash
    python3 design/tools/svgtools.py sheet references/previews/icons.png 96 EDE8E6 design/icons/*.svg

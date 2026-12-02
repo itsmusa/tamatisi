@@ -1,13 +1,20 @@
 #!/bin/sh
-# Block third-party material and art derived from it. The repo is public.
+# Block the maintainer's local-only folders. The repo is public.
 # Enable with: git config core.hooksPath .githooks   (or: bun run setup)
 
 blocked=$(git diff --cached --name-only --diff-filter=ACMR |
-  grep -E '^(references/|design/traces/|design/illustrations/)')
+  grep -E '^(references/|design/private/)')
 
 if [ -n "$blocked" ]; then
-  echo "pre-commit: these paths must not be committed (third-party or derived material):" >&2
+  echo "pre-commit: these paths must not be committed (local-only mock-ups, backups):" >&2
   echo "$blocked" | sed 's/^/  /' >&2
   echo "Unstage them with: git restore --staged <path>" >&2
   exit 1
+fi
+
+# Warn when the design file is staged together with code changes (R4).
+if git diff --cached --name-only --diff-filter=ACMR | grep -qx 'design/tamatisi.figcraft'; then
+  if git diff --cached --name-only --diff-filter=ACMR | grep -q '^src/'; then
+    echo "pre-commit: warning: design/tamatisi.figcraft is staged with code changes. Commit the design file on its own at a milestone end." >&2
+  fi
 fi

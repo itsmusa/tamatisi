@@ -1,10 +1,13 @@
+use chrono::Local;
 use eframe::egui;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::engine::{Engine, Event, Phase, Snapshot};
+use crate::history::BlockRecord;
 
 const TICK_INTERVAL: Duration = Duration::from_millis(250);
 
@@ -20,13 +23,15 @@ pub fn spawn_tick_loop(
     flash: Arc<Mutex<Option<Phase>>>,
     signal_rx: Receiver<RuntimeSignal>,
     audio_tx: Sender<Phase>,
+    block_tx: Sender<BlockRecord>,
+    current_task: Arc<AtomicU64>,
 ) {
     thread::spawn(move || {
         let mut last_snapshot: Option<Snapshot> = None;
 
         loop {
             let now = Instant::now();
-            let (snapshot, events) = {
+            let (snapshot, events, focus_minutes) = {
                 let mut guard = match engine.lock() {
                     Ok(guard) => guard,
                     Err(poisoned) => {
@@ -41,7 +46,7 @@ pub fn spawn_tick_loop(
                     }
                 }
                 let events = guard.tick(now);
-                (guard.snapshot(now), events)
+                (guard.snapshot(now), events, guard.focus_minutes())
             };
 
             if last_snapshot.as_ref() != Some(&snapshot) {
@@ -56,6 +61,19 @@ pub fn spawn_tick_loop(
                     }
                     if let Err(err) = audio_tx.send(phase) {
                         eprintln!("audio channel is closed: {err}");
+                    }
+                    if phase == Phase::Focus {
+                        // Sent after the engine lock is released (the lock is
+                        // scoped above), so the writer never waits on the tick.
+                        let task = current_task.load(Ordering::Relaxed);
+                        let record = BlockRecord {
+                            ended_at: Local::now(),
+                            minutes: focus_minutes,
+                            task_id: (task != 0).then_some(task),
+                        };
+                        if let Err(err) = block_tx.send(record) {
+                            eprintln!("history channel is closed: {err}");
+                        }
                     }
                     ctx.request_repaint();
                 }
