@@ -113,6 +113,17 @@ def dot(cx, cy, r, rng):
     return "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + " Z"
 
 
+def capsule(x0, y0, x1, y1, n=6):
+    """Points round a horizontal capsule (the pill window) from (x0, y0) to (x1, y1)."""
+    r = (y1 - y0) / 2
+    cy = y0 + r
+    right = [(x1 - r + r * math.cos(a), cy + r * math.sin(a))
+             for a in (-math.pi / 2 + math.pi * i / n for i in range(n + 1))]
+    left = [(x0 + r + r * math.cos(a), cy + r * math.sin(a))
+            for a in (math.pi / 2 + math.pi * i / n for i in range(n + 1))]
+    return [(round(x, 2), round(y, 2)) for x, y in right + left]
+
+
 # ---------- icons ----------------------------------------------------------
 # Each icon: list of (kind, colour, data, options).
 # kind: line | loop | dot | fill. colour: ink | accent | paper.
@@ -164,6 +175,29 @@ ICONS = {
         ("line", "accent", [(16.1, 9.6), (16.1, 19.0)], {"width": 1.2, "jitter": 0.04}),
         ("line", "accent", [(4.9, 12.8), (19.1, 12.8)], {"width": 1.2, "jitter": 0.04}),
         ("line", "accent", [(4.9, 16.0), (19.1, 16.0)], {"width": 1.2, "jitter": 0.04}),
+    ],
+    "expand": [  # pill -> full window: two corners pulling outwards
+        ("line", "ink", [(13.6, 4.6), (19.4, 4.6), (19.4, 10.4)], {"sharp": True}),
+        ("line", "ink", [(19.0, 5.0), (13.8, 10.2)], {}),
+        ("line", "ink", [(10.4, 19.4), (4.6, 19.4), (4.6, 13.6)], {"sharp": True}),
+        ("line", "ink", [(5.0, 19.0), (10.2, 13.8)], {}),
+    ],
+    "skip": [  # end the break early: play triangle against a bar
+        ("fill", "ink", [(5.6, 5.4), (15.0, 12.0), (5.6, 18.6)], {}),
+        ("line", "ink", [(18.4, 5.2), (18.4, 18.8)], {"width": 2.4}),
+    ],
+    "settings": [  # three sliders, red knobs
+        ("line", "ink", [(3.8, 6.8), (20.2, 6.8)], {"width": 1.8}),
+        ("line", "ink", [(3.8, 12.0), (20.2, 12.0)], {"width": 1.8}),
+        ("line", "ink", [(3.8, 17.2), (20.2, 17.2)], {"width": 1.8}),
+        ("dot", "accent", (15.2, 6.8, 2.6), {}),
+        ("dot", "accent", (8.6, 12.0, 2.6), {}),
+        ("dot", "accent", (12.8, 17.2, 2.6), {}),
+    ],
+    "mini": [  # full window -> pill: window outline with a red capsule docked bottom-right
+        ("line", "ink", [(4.0, 8.6), (4.0, 4.4), (20.0, 4.4), (20.0, 9.4)], {"sharp": True}),
+        ("line", "ink", [(4.0, 8.6), (4.0, 19.6), (9.0, 19.6)], {"sharp": True}),
+        ("fill", "accent", capsule(11.4, 12.8, 21.0, 19.4), {}),
     ],
 }
 

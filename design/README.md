@@ -8,10 +8,12 @@ Light theme for a small desktop timer window. Not a mobile layout.
 |---|---|
 | `tamatisi.figcraft` | FigCraft file: Foundations, Screens and Icons pages |
 | `tokens.json` | Design tokens, the source of truth for colours, type and sizes |
-| `icons/` | Final 24 px icons and `sprite.svg` |
+| `icons/` | Final 24 px icons |
 | `traces/` | Original traced icons that `normalise_traces.py` reads |
 | `illustrations/` | Mascot moods with animation frames, and the timer dial |
-| `tools/` | Scripts that build the icons, the sprite and the FigCraft Icons page |
+| `tools/mascot_motion.py` | Makes the calm mascot's poses and preview GIF (needs `illustrations/`) |
+| `tools/render_brand.py` | Renders the FigCraft Brand page to `docs/brand/banner.png` and `palette.png` |
+| `tools/` | Scripts that build the icons and the FigCraft Icons page |
 
 Reference material (mock-ups, the workflows PDF, the inspiration board) and
 backups live in `/references/`, which git ignores. `traces/` and
@@ -26,7 +28,6 @@ The tools need Python 3, Pillow, librsvg's Python bindings (PyGObject) and
 |---|---|
 | `normalise_traces.py` | `traces/*.svg` to grid-aligned `icons/*.svg` |
 | `brush.py` | Draws the newer hand-drawn icons into `icons/` |
-| `build_sprite.py` | Bundles `icons/*.svg` into `icons/sprite.svg` |
 | `build_icon_page.py` | Adds the Icons page to a FigCraft file |
 | `svgtools.py` | Shared helpers, plus `sheet` (contact sheet) and `thick` (line weight) commands |
 
@@ -81,23 +82,52 @@ Sizes are scaled down from the mobile mock-ups to fit a small window.
 | body | Nunito Sans 400 | 13 / 18 | 14 / 20 |
 | caption | Nunito Sans 500 | 12 / 16 | 12 / 16 |
 | micro | Nunito Sans 400 | 11 / 14 | 10 / 14 |
-| dial | Gaegu 700 | 24 / 28 | — (new) |
+| dial | Montserrat ExtraBold | 24 / 28 | — (new) |
 
 **Countdown digits must not shift.** Montserrat's default digits are
 proportional, and egui cannot switch on the `tnum` OpenType feature. Lay out
 each digit in a fixed-width slot (the widest digit's advance) instead.
 
-Gaegu Bold is the hand-drawn accent face, used only for the duration on the tomato
-dial so it matches the dial's sketched numbers. Don't use it for running text.
-
-All three families are SIL OFL. Gaegu is already in `assets/fonts/` with its
-license; Montserrat and Nunito Sans can be bundled the same way.
+All three families are SIL OFL and live in `assets/fonts/` with their
+licenses: Montserrat ExtraBold, and Nunito Sans Regular, Medium,
+SemiBold and Bold.
 
 ## Space and radius
 
 4 px base. Space: 4, 8, 12, 16, 24, 32. Radius: 6 (chips), 10 (buttons,
 inputs), 16 (cards), full (pill, round buttons). The mobile values (radius
 8/12/24, space up to 40) were too large for a small window.
+
+## Motion
+
+A `motion` group in `tokens.json` (`$type: duration`, values in ms) holds the
+app's timings: micro 120, controls 160, state 180, dot-pulse 180, width 300,
+breath 400, reveal 420, flash 600, armed 2000, hover-hold 100, double-click 400,
+mascot-clip 2000. `theme.rs` exposes them as seconds (`theme::motion::*`).
+
+## Window
+
+483 × 640 (`size.window`). A top bar holds the timer and stats tabs on the
+left and Settings and Mini on the right; content starts 56 px down.
+
+## Elevation and pill
+
+One shadow, `shadow.raised`: Ink at 15 %, 0 / 8 offset, 24 blur. Use it only for
+things that float: the mini pill, popovers and tooltips.
+
+The mini pill is 56 px high (`size.pill.height`) with a hand-drawn Ink outline
+and a frosted-glass body (`color.bg.glass`, `glass.blur`, `glass.effect`). Its
+progress ring is 40 px (`size.pill.ring`), drawn as a 3 px pen stroke. See the
+Pill page in the FigCraft file.
+
+The main window shares the material: `color.bg.window-glass` (window at 80 %)
+with a 40 px blur (`glass.blur-window`), panels in `color.bg.panel-glass`, and
+the same hand-drawn outline. Inputs being typed in, hovered rows, popovers
+and tooltips stay solid Paper. Without a compositor everything falls back to
+the solid colours.
+
+Settings controls: switch 36 × 20 (`size.control.toggle-*`), round − / +
+buttons 24 px (`size.control.stepper`).
 
 ## Icons
 
@@ -127,18 +157,15 @@ Hand-drawn style, kept from the original traces.
 | `chevron-left`, `chevron-right` | Back link; previous / next month |
 | `caret-down` | Month picker |
 | `calendar` | Open the date picker |
+| `expand` | Open the full window from the mini pill |
+| `mini` | Shrink the window to the mini pill |
+| `skip` | End a break early |
+| `settings` | Open the settings screen |
 
 `close` through `tomato-filled` are normalised from the original traces. The
 rest are drawn by `tools/brush.py` to match them (filled outlines, ~2 px
 line, slight wobble). Edit the centrelines in `brush.py` and re-run it rather
 than editing those SVGs by hand.
-
-`icons/sprite.svg` bundles them as `<symbol id="tm-NAME">`. Rebuild it after
-editing an icon:
-
-```bash
-python3 design/tools/build_sprite.py
-```
 
 The **Icons** page in `tamatisi.figcraft` follows FigCraft's
 "Icon set starter" layout. It has an Anatomy card (24 px grid with keylines),

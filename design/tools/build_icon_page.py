@@ -41,6 +41,10 @@ GLYPHS = [
     ("caret-down", "Caret down"),
     ("grip", "Grip"),
     ("calendar", "Calendar"),
+    ("expand", "Expand"),
+    ("mini", "Mini"),
+    ("skip", "Skip"),
+    ("settings", "Settings"),
 ]
 ANATOMY_GLYPH = "tomato"
 SIZES_GLYPH = "tomato"
