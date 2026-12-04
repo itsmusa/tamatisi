@@ -2,8 +2,8 @@
 """Make the calm mascot's animation: key poses as SVGs plus a preview GIF.
 
 The calm mood is on screen for the whole focus block, so its motion is small:
-breathe in, blink, settle. It plays once when a focus block starts (and may
-repeat rarely while idle); it never loops continuously.
+breathe in, blink, settle. The clip loops continuously while the mascot is on
+screen and stops when it is not.
 
 Reads  design/illustrations/mascot/calm.svg
 Writes design/illustrations/mascot/animations/calm/{1-rest,2-breathe,3-blink,4-settle}.svg, preview.gif

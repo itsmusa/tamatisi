@@ -10,16 +10,19 @@ Light theme for a small desktop timer window. Not a mobile layout.
 | `tokens.json` | Design tokens, the source of truth for colours, type and sizes |
 | `icons/` | Final 24 px icons |
 | `traces/` | Original traced icons that `normalise_traces.py` reads |
-| `illustrations/` | Mascot moods with animation frames, and the timer dial |
-| `tools/mascot_motion.py` | Makes the calm mascot's poses and preview GIF (needs `illustrations/`) |
+| `illustrations/` | Mascot moods with animation key poses, and the timer dial (the key poses are design material; the app draws the stills only) |
+| `tools/mascot_motion.py` | Makes the calm mascot's key poses and preview GIF (design material; not used by the app) |
 | `tools/render_brand.py` | Renders the FigCraft Brand page to `docs/brand/banner.png` and `palette.png` |
 | `tools/` | Scripts that build the icons and the FigCraft Icons page |
 
 Reference material (mock-ups, the workflows PDF, the inspiration board) and
-backups live in `/references/`, which git ignores. `traces/` and
-`illustrations/` are also ignored: they closely follow the third-party
-mock-ups and stay local until they are redrawn. The architecture of the app
-itself is described in [`docs/architecture.md`](../docs/architecture.md).
+backups live in `/references/`, which git ignores. `private/` is a local backup
+of the design file and is also ignored. In contrast, `traces/` and
+`illustrations/` hold the maintainer's original art and are **committed**: the
+2026-12-02 decision in [`docs/decisions.md`](../docs/decisions.md) reversed the
+earlier "stay local" rule. Only `references/` and `design/private/` stay out of
+git. The architecture of the app itself is described in
+[`docs/architecture.md`](../docs/architecture.md).
 
 The tools need Python 3, Pillow, librsvg's Python bindings (PyGObject) and
 `figcraft-cli`:
@@ -43,18 +46,23 @@ UI code should use the **semantic** tokens (`color.text.primary`,
 | `bg.paper` | `#FFFFFF` | Cards, inputs, popovers | — |
 | `bg.sand` | `#E4D9C5` | Bands, selected rows | — |
 | `bg.surface` | `#D3CCC5` | Grouped panels | Only primary/secondary text on it |
+| `bg.panel-solid` | `#DFD9D4` | Flat panels (Surface 55 % over Bg) | Only primary/secondary text on it |
 | `text.primary` | `#2E3B43` | Digits, titles, body | 9.5 on window |
 | `text.secondary` | `#4E565A` | Labels | 4.7 on surface |
 | `text.tertiary` | `#656869` | Captions, metadata | 4.6 on window |
 | `text.disabled` | `#929598` | Disabled only | exempt |
-| `text.accent` | `#954436` | Small red text | 5.5 on window |
+| `text.accent` | `#8C3F32` | Small red text | 6.0 on window |
 | `text.on-accent` | `#FFFFFF` | Text on red fills | 4.8 on accent |
 | `accent.default` | `#C7462D` | Primary button, active icon, progress | 4.0 on window (icons, large text) |
-| `accent.hover` | `#954436` | Pressed / hover | — |
+| `accent.hover` | `#8C3F32` | Pressed / hover | — |
 | `accent.soft` | `#DA8371` | Decoration, tracks, focus halo | never text |
 
 Rule: **red is for fills, icons and large text.** Small red text uses
 `text.accent`.
+
+The rendered [`docs/brand/palette.png`](../docs/brand/palette.png) still shows
+the old Tomato deep `#954436`; regenerate it from the FigCraft Brand page when
+the image is next rebuilt.
 
 ### Changes from the original 15 swatches
 
@@ -102,8 +110,8 @@ inputs), 16 (cards), full (pill, round buttons). The mobile values (radius
 
 A `motion` group in `tokens.json` (`$type: duration`, values in ms) holds the
 app's timings: micro 120, controls 160, state 180, dot-pulse 180, width 300,
-breath 400, reveal 420, flash 600, armed 2000, hover-hold 100, double-click 400,
-mascot-clip 2000. `theme.rs` exposes them as seconds (`theme::motion::*`).
+breath 400, reveal 420, flash 600, armed 2000, hover-hold 100, double-click 400.
+`theme.rs` exposes them as seconds (`theme::motion::*`).
 
 ## Window
 

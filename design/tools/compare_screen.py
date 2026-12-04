@@ -12,7 +12,13 @@
 The app is captured in its starting state. Use --settings to pick a state that
 the settings file controls (for example mode=pill, sound=false). States that
 need the timer running are reached with a debug build flag, e.g.
---app-args "--debug-state focus-running" (see T2).
+--app-args "--debug-state focus-running" (see T2). Pill hover, armed stop and
+menu states come from the environment: TAMATISI_DEBUG_HOVER=1,
+TAMATISI_DEBUG_ARMED=1 and TAMATISI_DEBUG_MENU=1.
+
+In Pill mode the window is sized for the widest pill, not for the exported
+frame, so the tool takes the new window whatever its size and crops it around
+the pill body. Window mode still expects the design frame's size.
 
 Needs figcraft-cli, Pillow, xwininfo, and an X11/XWayland display. It only
 reads the design file, so FigCraft may be open (unsaved changes are not seen).
@@ -90,6 +96,12 @@ def grab(window_id, path):
 
 
 def run_app(settings, size, path, app_args=()):
+    """Run the app in isolated folders and grab its window.
+
+    `size` is the exact window size to wait for, or None for Pill mode, where
+    the window is the widest pill's size (derived by the app) and any new
+    Tamatisi window is the right one.
+    """
     subprocess.run(["cargo", "build", "--quiet"], cwd=ROOT, check=True)
     home = pathlib.Path(tempfile.mkdtemp(prefix="tamatisi-compare-"))
     cfg, data, run = home / "cfg", home / "data", home / "run"
@@ -104,16 +116,41 @@ def run_app(settings, size, path, app_args=()):
     try:
         for _ in range(40):
             time.sleep(0.25)
-            new = [(wid, s) for wid, s in windows() if (wid, s) not in before and s == size]
+            new = [(wid, s) for wid, s in windows()
+                   if (wid, s) not in before and (size is None or s == size)]
             if new:
                 time.sleep(4.0)  # let fades, layout and the glass backdrop settle
                 grab(new[0][0], path)
                 return
-        sys.exit(f"no new {size[0]}x{size[1]} Tamatisi window appeared")
+        expected = "Tamatisi" if size is None else f"{size[0]}x{size[1]} Tamatisi"
+        sys.exit(f"no new {expected} window appeared")
     finally:
         proc.terminate()
         proc.wait(timeout=5)
         shutil.rmtree(home, ignore_errors=True)
+
+
+def body_crop(app, design):
+    """Crop `app` around the pill body, at the place the design shows it.
+
+    The exported pill frame and the app window both inset the body by the same
+    left margin, but the export's top margin differs; align the two on the
+    body's fully opaque area (the glass fill) instead of the image corner.
+    """
+    alpha = design.getchannel("A")
+    body = alpha.point(lambda value: 255 if value > 250 else 0).getbbox()
+    if body is None:
+        return app
+    margin = body[0]
+    canvas = Image.new("RGBA", design.size, (0, 0, 0, 0))
+    canvas.paste(app, (body[0] - margin, body[1] - margin))
+    return canvas
+
+
+def on_white(image):
+    """The image over white, so transparent margins do not turn black."""
+    background = Image.new("RGBA", image.size, (255, 255, 255, 255))
+    return Image.alpha_composite(background, image).convert("RGB")
 
 
 def windows():
@@ -147,9 +184,14 @@ def main():
     for kv in args.settings:
         k, v = kv.split("=", 1)
         settings[k] = json.loads(v) if v in ("true", "false") or v.replace(".", "").isdigit() else v
-    design = Image.open(design_png).convert("RGB")
-    run_app(settings, design.size, app_png, args.app_args.split())
-    app = Image.open(app_png).convert("RGB")
+    design_rgba = Image.open(design_png).convert("RGBA")
+    pill = args.mode == "pill"
+    run_app(settings, None if pill else design_rgba.size, app_png, args.app_args.split())
+    app_rgba = Image.open(app_png).convert("RGBA")
+    if pill:
+        design, app = on_white(design_rgba), on_white(body_crop(app_rgba, design_rgba))
+    else:
+        design, app = design_rgba.convert("RGB"), app_rgba.convert("RGB")
     side = Image.new("RGB", (design.width + app.width + 20, max(design.height, app.height)), "white")
     side.paste(design, (0, 0))
     side.paste(app, (design.width + 20, 0))
