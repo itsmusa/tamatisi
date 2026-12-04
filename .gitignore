@@ -62,3 +62,11 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Patch/merge leftovers (git am, git apply, patch): never publish
+*.orig
+*.rej
+
+# Scratch reports and tool caches: local notes, not part of the repo
+FINDINGS.md
+.cache/

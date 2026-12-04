@@ -1,0 +1,28 @@
+# EditorConfig: https://editorconfig.org
+# Matches the conventions already used in the repository.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.{rs,py}]
+indent_size = 4
+
+[*.{json,yml,yaml,toml}]
+indent_size = 2
+
+# Generated FigCraft edit scripts are written compactly with one space.
+[design/edits/*.json]
+indent_size = 1
+
+[*.rs]
+# rustfmt's default max_width.
+max_line_length = 100
+
+[*.md]
+# Markdown uses two trailing spaces for a hard line break.
+trim_trailing_whitespace = false

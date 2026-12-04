@@ -7,6 +7,11 @@ pub enum AppEvent {
     SetHideFullscreen(bool),
     ResetPosition,
     OpenSettings,
+    /// The tray's "Open Tamatisi": the window back in Window mode (S4).
+    OpenWindow,
+    /// The tray's "Settings…": the window in Window mode on the Settings screen
+    /// (S4).
+    OpenSettingsScreen,
     Fullscreen(bool),
     /// Usable height of the window's monitor, logical px (P15).
     WorkArea(u16),
