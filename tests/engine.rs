@@ -106,21 +106,25 @@ fn stop_returns_to_focus_ready_from_a_break() {
 }
 
 #[test]
-fn idle_pause_resets_to_focus_ready_after_the_timeout() {
+fn idle_break_pause_resets_to_focus_ready_after_the_timeout() {
     let base = Instant::now();
     let idle = Duration::from_secs(15 * 60);
-    let mut engine = Engine::new(config(60, 30, 15 * 60));
+    let mut engine = Engine::new(config(10, 30, 15 * 60));
     engine.start(base);
-    engine.pause(at(base, 10));
-    assert_eq!(engine.snapshot(at(base, 10)).status, Status::Paused);
+    for sec in 1..=10 {
+        engine.tick(at(base, sec));
+    }
+    engine.start(at(base, 10));
+    engine.pause(at(base, 11));
+    assert_eq!(engine.snapshot(at(base, 11)).status, Status::Paused);
 
     assert!(engine
-        .tick(at(base, 10) + idle - Duration::from_millis(1))
+        .tick(at(base, 11) + idle - Duration::from_millis(1))
         .is_empty());
-    assert_eq!(engine.tick(at(base, 10) + idle), vec![Event::Changed]);
-    let snap = engine.snapshot(at(base, 10) + idle);
+    assert_eq!(engine.tick(at(base, 11) + idle), vec![Event::Changed]);
+    let snap = engine.snapshot(at(base, 11) + idle);
     assert_eq!((snap.phase, snap.status), (Phase::Focus, Status::Ready));
-    assert_eq!((snap.remaining_secs, snap.total_secs), (60, 60));
+    assert_eq!((snap.remaining_secs, snap.total_secs), (10, 10));
 }
 
 #[test]

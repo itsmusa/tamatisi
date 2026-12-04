@@ -113,7 +113,14 @@ impl Engine {
         self.remaining = self.remaining_at(now);
         self.deadline = None;
         self.status = Status::Paused;
-        self.idle_since = Some(now);
+        // A paused focus block keeps its remaining time until the user resumes
+        // or stops it. Only a break may idle-reset (docs/decisions.md,
+        // 2026-12-04).
+        self.idle_since = if self.phase == Phase::Break {
+            Some(now)
+        } else {
+            None
+        };
     }
 
     pub fn resume(&mut self, now: Instant) {
@@ -151,6 +158,9 @@ impl Engine {
         }
     }
 
+    /// A screen lock or suspend pauses a running phase. A focus block that
+    /// pauses this way keeps its remaining time; only a break starts the idle
+    /// timer.
     pub fn suspend(&mut self, now: Instant) {
         self.pause(now);
     }
@@ -458,19 +468,70 @@ mod tests {
     }
 
     #[test]
-    fn idle_reset_fires_after_fifteen_minutes() {
+    fn paused_focus_never_idle_resets() {
         let t0 = base();
-        let idle = Duration::from_secs(15 * 60);
-
-        // Paused
         let mut engine = make_engine(60, 30);
         engine.start(t0);
         engine.pause(at(t0, 10));
-        assert!(engine
-            .tick(at(t0, 10) + idle - Duration::from_millis(1))
-            .is_empty());
-        assert_eq!(engine.tick(at(t0, 10) + idle), vec![Event::Changed]);
-        assert_focus_ready(&engine, at(t0, 10) + idle, 60);
+
+        // 15 minutes, 1 hour and 24 hours later it is still the same paused
+        // focus block with the same time left.
+        for secs in [15 * 60, 60 * 60, 24 * 60 * 60] {
+            let later = at(t0, 10) + Duration::from_secs(secs);
+            assert!(engine.tick(later).is_empty());
+            let snap = engine.snapshot(later);
+            assert_eq!(snap.phase, Phase::Focus);
+            assert_eq!(snap.status, Status::Paused);
+            assert_eq!(snap.remaining_secs, 50);
+        }
+    }
+
+    #[test]
+    fn suspend_of_running_focus_never_idle_resets() {
+        let t0 = base();
+        let mut engine = make_engine(60, 30);
+        engine.start(t0);
+        engine.suspend(at(t0, 10));
+
+        for secs in [15 * 60, 60 * 60, 24 * 60 * 60] {
+            let later = at(t0, 10) + Duration::from_secs(secs);
+            assert!(engine.tick(later).is_empty());
+            let snap = engine.snapshot(later);
+            assert_eq!(snap.phase, Phase::Focus);
+            assert_eq!(snap.status, Status::Paused);
+            assert_eq!(snap.remaining_secs, 50);
+        }
+    }
+
+    #[test]
+    fn resume_after_a_long_pause_keeps_the_remaining_time() {
+        let t0 = base();
+        let mut engine = make_engine(60, 30);
+        engine.start(t0);
+        engine.pause(at(t0, 10));
+
+        let later = at(t0, 10) + Duration::from_secs(24 * 60 * 60);
+        assert!(engine.tick(later).is_empty());
+        engine.resume(later);
+
+        assert_eq!(engine.snapshot(later).status, Status::Running);
+        assert_eq!(engine.snapshot(later).remaining_secs, 50);
+
+        // Tick a second at a time so the run to the deadline is not mistaken
+        // for a suspend.
+        for sec in 1..50 {
+            assert!(engine.tick(later + Duration::from_secs(sec)).is_empty());
+        }
+        assert_eq!(
+            engine.tick(later + Duration::from_secs(50)),
+            vec![Event::PhaseEnded(Phase::Focus)]
+        );
+    }
+
+    #[test]
+    fn break_ready_and_break_paused_still_idle_reset() {
+        let t0 = base();
+        let idle = Duration::from_secs(15 * 60);
 
         // BreakReady
         let mut engine = make_engine(10, 30);
@@ -485,6 +546,12 @@ mod tests {
         engine.pause(at(t0, 11));
         assert_eq!(engine.tick(at(t0, 11) + idle), vec![Event::Changed]);
         assert_focus_ready(&engine, at(t0, 11) + idle, 10);
+    }
+
+    #[test]
+    fn idle_reset_ignores_focus_ready_and_running() {
+        let t0 = base();
+        let idle = Duration::from_secs(15 * 60);
 
         // FocusReady has no idle timer.
         let mut engine = make_engine(60, 30);
@@ -637,18 +704,20 @@ mod tests {
     #[test]
     fn set_config_idle_reset_applies_at_once() {
         let t0 = base();
-        let mut engine = make_engine(60, 30);
-        engine.start(t0);
-        engine.pause(at(t0, 10));
+        let mut engine = make_engine(10, 30);
+        enter_break_ready(&mut engine, t0, 10);
+        engine.start(at(t0, 10));
+        engine.pause(at(t0, 11));
 
-        // The new one-minute reset applies to the pause that is already running.
-        engine.set_config(config(60, 30, 60));
-        assert!(engine.tick(at(t0, 10) + Duration::from_secs(59)).is_empty());
+        // The new one-minute reset applies to the break pause that is already
+        // running; a paused focus block would ignore it.
+        engine.set_config(config(10, 30, 60));
+        assert!(engine.tick(at(t0, 11) + Duration::from_secs(59)).is_empty());
         assert_eq!(
-            engine.tick(at(t0, 10) + Duration::from_secs(60)),
+            engine.tick(at(t0, 11) + Duration::from_secs(60)),
             vec![Event::Changed]
         );
-        assert_focus_ready(&engine, at(t0, 70), 60);
+        assert_focus_ready(&engine, at(t0, 71), 10);
     }
 
     #[test]

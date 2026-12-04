@@ -231,7 +231,7 @@ The default file looks like this:
 |---|---:|---|
 | `focus_min` | 25 | Focus length in minutes (1–120) |
 | `break_min` | 5 | Break length in minutes (1–60) |
-| `idle_reset_min` | 15 | Reset an idle paused or finished session (1–120) |
+| `idle_reset_min` | 15 | Reset an idle break, ready or paused (1–120) |
 | `sound` | true | Play a sound when a phase ends |
 | `volume` | 0.6 | Sound volume from `0.0` to `1.0` |
 | `autostart` | false | Start Tamatisi with your desktop session |
@@ -263,9 +263,12 @@ applies from the next phase.
 ## Good to know
 
 - Locking the screen, suspending, or hibernating pauses a running timer. It
-  stays paused when you return.
-- A paused timer or a finished phase resets to the focus length after 15 idle
-  minutes. A focus block that is ready or running is not reset.
+  stays paused when you return, and a paused focus block keeps its remaining
+  time.
+- A finished focus phase (Break Ready) or a paused break resets to the focus
+  length after 15 idle minutes. A paused focus block never resets by itself; it
+  keeps its remaining time until you resume or press Stop. A focus block that is
+  ready or running is not reset.
 - Only one copy runs. Launching the app again shows the existing window or
   pill.
 - It works offline. Fonts, icons, mascot art and sounds are built into the

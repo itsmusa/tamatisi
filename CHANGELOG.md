@@ -6,6 +6,12 @@ Notable changes to Tamatisi. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- A paused focus block no longer resets after the idle timeout. It keeps its
+  remaining time until you resume or press Stop; the idle reset still applies
+  to a break that is ready or paused.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

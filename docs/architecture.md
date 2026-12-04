@@ -146,7 +146,7 @@ stateDiagram-v2
     BreakPaused --> BreakRunning: resume
     BreakRunning --> FocusReady: 0:00 or skip
     FocusRunning --> FocusReady: stop
-    FocusPaused --> FocusReady: stop or idle
+    FocusPaused --> FocusReady: stop
     BreakReady --> FocusReady: stop or idle
     BreakPaused --> FocusReady: stop or idle
 ```
@@ -160,11 +160,12 @@ Rules:
 - Remaining seconds round up, so `0:00` appears only at the true end.
 - The warning state is true only for Focus Running with 60 seconds or less. It
   is false in Break and false while paused.
-- Idle time in Paused, Break Ready, or Break Paused resets to Focus Ready after
-  the idle timeout. Focus Ready and Running are not reset.
+- Idle time in Break Ready or Break Paused resets to Focus Ready after the idle
+  timeout. A paused focus block keeps its remaining time until the user resumes
+  or stops it. Focus Ready and Running are not reset.
 - Lock, logoff, and suspend send a suspend signal. A running timer pauses and
-  stays paused on return. A tick gap over 2 seconds is treated as an unseen
-  suspend.
+  stays paused on return; a paused focus block keeps its remaining time. A tick
+  gap over 2 seconds is treated as an unseen suspend.
 - Stop returns to Focus Ready from any state. Skip returns to Focus Ready from
   Break and does nothing in Focus.
 - A length change applies at once to a Ready phase and from the next phase while
