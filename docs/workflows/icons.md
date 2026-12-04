@@ -38,5 +38,5 @@ edit them by hand.
 
 Nine icons (play, pause, close, music, music muted, chart, chart active,
 tomato, tomato filled) are cleaned up from hand traces in `design/traces/`,
-which is git-ignored. `normalise_traces.py` fits each one to the grid and
-evens out its line weight.
+which is committed (the maintainer's original art). `normalise_traces.py` fits
+each one to the grid and evens out its line weight.

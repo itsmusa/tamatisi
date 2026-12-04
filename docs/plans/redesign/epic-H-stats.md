@@ -12,10 +12,10 @@ records in memory and computes the stats from them.
 **Story:** As a user, I want each finished focus block remembered, so that I
 can see my progress.
 
-**Read first:** `src/runtime.rs`, `src/engine.rs` (`Event::PhaseEnded`), context.md §7.
+**Read first:** `src/runtime.rs`, `src/domain/engine.rs` (`Event::PhaseEnded`), context.md §7.
 
 **Acceptance criteria**
-1. `src/history.rs`: `BlockRecord` (context.md §7, `Copy`), `History { records: Vec<BlockRecord> }`, `load(dir) -> History` (missing file → empty; each line parsed separately; a bad line is skipped and counted; one `eprintln!` with the count), and `spawn_writer(dir, event_tx, ctx) -> Sender<BlockRecord>`.
+1. `src/domain/history.rs`: `BlockRecord` (context.md §7, `Copy`) and `History { records: Vec<BlockRecord> }`. `src/store/history.rs`: `load(dir) -> History` (missing file → empty; each line parsed separately; a bad line is skipped and counted; one `eprintln!` with the count), and `spawn_writer(dir, event_tx, ctx) -> Sender<BlockRecord>`.
 2. The writer appends one line per record (`OpenOptions::new().create(true).append(true)`, `writeln!`, `flush`), then sends `AppEvent::BlockFinished(record)` and requests a repaint. If the append fails it logs and still sends the event (the UI count stays right for the session).
 3. `runtime::spawn_tick_loop` takes a `Sender<BlockRecord>` and an `Arc<AtomicU64>` (current task, K5). On `Event::PhaseEnded(Phase::Focus)` it builds the record (`ended_at: Local::now()`, `minutes` = the engine's configured focus minutes, `task_id` from the atomic, 0 → `None`) and sends it **after** releasing the engine lock.
    - `Local::now()` is called in `runtime.rs`, not in `engine.rs` (the engine stays pure).

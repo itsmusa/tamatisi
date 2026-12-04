@@ -27,6 +27,18 @@ bun run dev        # or: cargo run
 Bun is optional; every script in `package.json` is a plain command you can run
 yourself.
 
+## Project layout
+
+- `src/` is the app; start with [docs/architecture.md](docs/architecture.md).
+- `assets/` holds the embedded fonts, sounds, icons and art.
+  [assets/PROVENANCE.md](assets/PROVENANCE.md) records each asset's source and
+  licence.
+- `design/` is the design system; `packaging/` holds the desktop entry,
+  AppStream metainfo and icons.
+- [docs/README.md](docs/README.md) indexes every document by purpose.
+- When dependencies change, regenerate [THIRD-PARTY.md](THIRD-PARTY.md) from
+  `Cargo.lock`; the command is inside that file.
+
 ## Making a change
 
 1. Branch from `main`.
@@ -35,16 +47,23 @@ yourself.
    ```bash
    bun run check   # cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
    ```
-4. Add tests for behaviour changes, especially in `src/engine.rs`.
-5. Add a line under "Unreleased" in [CHANGELOG.md](CHANGELOG.md) for anything a
+4. Add tests for behaviour changes, especially in `src/domain/engine.rs`.
+5. For a change to the window, pill, tray, settings or sound, run the
+   [manual QA checklist](docs/workflows/manual-qa.md) on a real desktop and say
+   what you ran.
+6. Add a line under "Unreleased" in [CHANGELOG.md](CHANGELOG.md) for anything a
    user would notice.
-6. Open a pull request and fill in the template.
+7. Open a pull request and fill in the template.
 
 ## Code guidelines
 
 - Read [docs/architecture.md](docs/architecture.md) first.
-- `src/engine.rs` is a pure state machine: no I/O, and time is always passed
+- `src/domain/engine.rs` is a pure state machine: no I/O, and time is always passed
   in as `now: Instant`.
+- Window UI is in `src/ui/screens/` and `src/ui/widgets/`; the pill is `src/ui/pill.rs`.
+- Accessibility is on: `accesskit` is an eframe feature, and icon-only buttons
+  carry a label. See [docs/workflows/contrast.md](docs/workflows/contrast.md)
+  for the contrast rules.
 - Never hold the engine lock across a file write or a channel send.
 - No network requests; fonts, sounds and icons are embedded from `assets/`.
 - Format with `rustfmt` and keep `clippy` clean.
@@ -65,9 +84,10 @@ yourself.
 
 The repo is public. `references/` (third-party mock-ups, previews, backups) and
 `design/private/` are git-ignored, and the pre-commit hook rejects them if they
-are forced in. The maintainer's own art in `design/` is committed. New fonts or images
-must have a license that allows redistribution; add the license file next to
-them (as in `assets/fonts/`).
+are forced in. The maintainer's own art in `design/` is committed. New fonts,
+images or sounds must have a licence that allows redistribution; add the licence
+file next to them (as in `assets/fonts/`) and a row in
+[assets/PROVENANCE.md](assets/PROVENANCE.md).
 
 ## Commit messages
 

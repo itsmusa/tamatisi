@@ -13,12 +13,12 @@ today's.
 **Story:** As a user, I want my tasks saved on my computer, so that they are
 still there tomorrow.
 
-**Read first:** `src/settings.rs` (`save`, temp file + rename), context.md §7 (files and the `Task` struct).
+**Read first:** `src/store/settings.rs` (`save`, temp file + rename), context.md §7 (files and the `Task` struct).
 
 **Acceptance criteria**
 1. `Cargo.toml` adds `chrono` with features `clock` and `serde` (D9). Record the version in the D9 row.
-2. `src/fsutil.rs`: `pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String>` (create parent dirs, write `path.tmp`, `sync_all`, rename) and `pub fn data_dir() -> Result<PathBuf, String>` (`dirs::data_dir()/tamatisi`). `settings::save` is refactored to use `write_atomic` with no behaviour change.
-3. `src/tasks.rs`: `TaskList { version: u32, next_id: u64, tasks: Vec<Task> }` with pure methods:
+2. `src/store/fsutil.rs`: `pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String>` (create parent dirs, write `path.tmp`, `sync_all`, rename) and `pub fn data_dir() -> Result<PathBuf, String>` (`dirs::data_dir()/tamatisi`). `settings::save` is refactored to use `write_atomic` with no behaviour change.
+3. `src/domain/tasks.rs`: `TaskList { version: u32, next_id: u64, tasks: Vec<Task> }` with pure methods:
    - `add(&mut self, title: &str, today: NaiveDate) -> Result<u64, TaskError>` (trims; 1–120 characters counted as `chars()`; appended last among today's open tasks);
    - `rename(id, title) -> Result<(), TaskError>`, `delete(id)`, `complete(id, now: DateTime<Local>)`, `uncomplete(id)`, `move_to(id, index)` (among today's open tasks; renumbers `order` 0..n);
    - `roll_over(today)`: every open task with `day < today` gets `day = today` and goes after today's own open tasks, keeping relative order;

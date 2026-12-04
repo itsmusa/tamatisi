@@ -28,10 +28,10 @@ baseline, so that later failures are clearly caused by new work.
 **Story:** As a developer, I want every design value available as a Rust
 constant, so that UI code never invents values and cannot drift from the design.
 
-**Read first:** [tokens.md](tokens.md), `design/tokens.json`, `src/ui.rs` (the constants at the top).
+**Read first:** [tokens.md](tokens.md), `design/tokens.json`, `src/ui/mod.rs` (the constants at the top).
 
 **Acceptance criteria**
-1. `src/theme.rs` exists with modules `color`, `type_`, `space`, `radius`, `icon`, `size`, `shadow`, `motion`, holding every name in [tokens.md](tokens.md) except the "not used" ones.
+1. `src/ui/theme.rs` exists with modules `color`, `type_`, `space`, `radius`, `icon`, `size`, `shadow`, `motion`, holding every name in [tokens.md](tokens.md) except the "not used" ones.
 2. `design/tokens.json` gains the `motion` group and `size.window.min-height` (520px), and `color.data.neutral` now points to `{primitive.color.slate-500}`.
 3. `design/README.md` describes the motion group in one short section.
 4. A test fails, naming the token, when any mirrored value in `theme.rs` differs from `tokens.json`.
@@ -39,7 +39,7 @@ constant, so that UI code never invents values and cannot drift from the design.
 
 **Steps**
 1. Edit `tokens.json`: add `"motion": {"$type": "duration", "micro": {"$value": "120ms"}, …}` with the 12 entries from tokens.md; add `size.window.min-height`; fix `color.data.neutral`. Keep the file's 2-space JSON formatting.
-2. Write `src/theme.rs`:
+2. Write `src/ui/theme.rs`:
    ```rust
    use eframe::egui::{Color32, epaint::Shadow};
 
@@ -79,11 +79,11 @@ constant, so that UI code never invents values and cannot drift from the design.
 **Story:** As a user, I want the time in Montserrat ExtraBold and the rest in
 Nunito Sans, with digits that never jump, so that the app looks like the design.
 
-**Read first:** `src/fonts.rs`, `assets/fonts/`.
+**Read first:** `src/ui/fonts.rs`, `assets/fonts/`.
 
 **Acceptance criteria**
 1. `fonts.rs` embeds `Montserrat-ExtraBold.ttf` and `NunitoSans-{Regular,Medium,SemiBold,Bold}.ttf` with `include_bytes!` and registers families `display`, `ui`, `ui-medium`, `ui-semibold`, `ui-bold` (each with egui's default fonts appended as fallback for missing glyphs). Inter and JetBrains Mono stay registered as they are until Z2.
-2. `widgets::countdown(ui, text, spec, color, center)` (create `src/widgets/mod.rs` and `src/widgets/countdown.rs`) draws `MM:SS` (or `M:SS`) with each digit in a slot as wide as the widest digit `0–9` at that size, and the colon in its own slot as wide as a colon. Changing `11:11` to `10:59` moves no slot.
+2. `widgets::countdown(ui, text, spec, color, center)` (create `src/ui/widgets/mod.rs` and `src/ui/widgets/countdown.rs`) draws `MM:SS` (or `M:SS`) with each digit in a slot as wide as the widest digit `0–9` at that size, and the colon in its own slot as wide as a colon. Changing `11:11` to `10:59` moves no slot.
 3. Font files are not added, replaced or renamed.
 
 **Steps**
@@ -106,7 +106,7 @@ so that the app matches the icons and the mascot.
 **Read first:** `design/tools/brush.py`; `pen_capsule` in `design/edits/2026-11-30-11-pill-glass-handdrawn.generator.py`; `pen_rrect` in `design/edits/2026-11-30-14-screens-glass.generator.py`.
 
 **Acceptance criteria**
-1. `src/brush.rs` is pure (no egui painting, no I/O) except for building `epaint::Mesh` values.
+1. `src/ui/brush.rs` is pure (no egui painting, no I/O) except for building `epaint::Mesh` values.
 2. It provides: `Rng` (xorshift64*, `new(seed: u64)`, `range(lo, hi) -> f32`); `catmull_rom(points, step) -> Vec<Pos2>`; `corner(points, r)`; `stroke(points, rng, StrokeOpts { width, jitter, sharp }) -> Outline { left: Vec<Pos2>, right: Vec<Pos2> }`; `blob(points, rng, jitter) -> Vec<Pos2>`; `dot(center, r, rng) -> Vec<Pos2>`; `capsule_points(rect, n)`; `pen_capsule(size, rng, PenOpts)`; `pen_rrect(size, radius, rng, PenOpts)`; `arc_points(center, r, start_deg, sweep_deg)`.
 3. Mesh builders: `strip_mesh(&Outline, color) -> Mesh` (two triangles per segment plus a round cap fan at each end) and `fan_mesh(&[Pos2], center, color) -> Mesh`.
 4. `ShapeCache` keyed by `(kind, seed, size rounded to 0.5 px, pixels_per_point bucket)` returns cached meshes so a still frame rebuilds nothing.
@@ -136,8 +136,8 @@ that buttons read clearly.
 **Acceptance criteria**
 1. `Cargo.toml` adds `resvg` with `default-features = false` (no text). Record the version in `docs/decisions.md` (D2 row already exists; add the version).
 2. `assets/icons/ui/` holds copies of the 24 SVGs; `design/tools/copy_ui_icons.py` copies them and is called at the end of `bun run icons`.
-3. `src/icons.rs`: `pub enum Icon { Calendar, CaretDown, Chart, ChartActive, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Close, Delete, Edit, Expand, Grip, Mini, Music, MusicMuted, Pause, Play, Settings, Skip, Task, TaskDone, Tomato, TomatoFilled }` with `fn svg(self) -> &'static [u8]` using `include_bytes!`.
-4. `src/art.rs`: `fn rasterise(svg: &[u8], px: u32, tint: Color32) -> ColorImage` replaces the text `currentColor` with the tint's hex before parsing; accent red parts keep their own colour. `TextureCache` (LRU, 128 entries) keyed by `(Icon, px, tint)` returns `TextureHandle`s via `ctx.load_texture`.
+3. `src/ui/icons.rs`: `pub enum Icon { Calendar, CaretDown, Chart, ChartActive, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Close, Delete, Edit, Expand, Grip, Mini, Music, MusicMuted, Pause, Play, Settings, Skip, Task, TaskDone, Tomato, TomatoFilled }` with `fn svg(self) -> &'static [u8]` using `include_bytes!`.
+4. `src/ui/art.rs`: `fn rasterise(svg: &[u8], px: u32, tint: Color32) -> ColorImage` replaces the text `currentColor` with the tint's hex before parsing; accent red parts keep their own colour. `TextureCache` (LRU, 128 entries) keyed by `(Icon, px, tint)` returns `TextureHandle`s via `ctx.load_texture`.
 5. `icons::paint(ui, icon, size_pt, tint, rect)` rasterises at `size_pt × pixels_per_point` and paints the texture filling `rect`.
 
 **Steps**
@@ -161,7 +161,7 @@ a hand-drawn edge.
 **Read first:** FigCraft edit 14 generator (window outline), edit 11 generator (pill outline), [tokens.md](tokens.md).
 
 **Acceptance criteria**
-1. `src/glass.rs` has `pub enum Look { Frost, Solid }` and:
+1. `src/ui/glass.rs` has `pub enum Look { Frost, Solid }` and:
    - `window(painter, rect, seed, look)`: fill (`WINDOW_FROST` or `BG_WINDOW`) with radius 12, then an Ink pen rounded-rect outline (width 1.9) and a Primary-soft echo along the right side and bottom-right corner (width 1.2, 80 % opacity), as in edit 14;
    - `panel(painter, rect, look)`: `PANEL_FROST` or `SURFACE`, radius `radius::L`;
    - `pill(painter, rect, seed, look)`: `PILL_FROST` or `PAPER`, capsule, Ink pen capsule outline (1.9) and a bottom-right echo, raised shadow (Frost only; Solid has no shadow because there is no transparent margin to draw it in);
@@ -184,7 +184,7 @@ that every screen is built from the same parts.
 
 **Read first:** FigCraft Pill page and Screens 1, 13, 17, 19; [conventions.md test patterns](conventions.md#ui-interaction).
 
-**Acceptance criteria** (one file per widget in `src/widgets/`, each returning `egui::Response`)
+**Acceptance criteria** (one file per widget in `src/ui/widgets/`, each returning `egui::Response`)
 1. `round_button(ui, kind, icon, size) -> Response`, `kind ∈ {Filled, Outline, Ghost, Armed}`: Filled/Armed = Primary blob (`brush::dot`) with an `ON_ACCENT` icon; Outline = Primary pen circle with an Ink icon; Ghost = no shape, `TEXT_2` icon. Hover adds a 6 % Ink overlay; press scales to 0.96 for `motion::MICRO`; pointer cursor. Interaction rect is at least 32 × 32 even when drawn smaller. Sizes used: 64 (main), 44 (side), 32 (pill and top bar).
 2. `text_button(ui, label, kind)`, `kind ∈ {Filled, Outline}`: Filled = Primary blob capsule with `ON_ACCENT` Caption text ("Start break"); Outline = `TEXT_ACCENT` 1.5 px capsule with `TEXT_ACCENT` text ("Reset").
 3. `chip(ui, label)`: panel surface, radius full, padding 4/12, Caption `TEXT_2`.
@@ -262,7 +262,7 @@ The maintainer decided their original art stays and may be published. Restoring 
 
 **Acceptance criteria**
 1. Design file: the original mascot frames, Home half-face, tomato timer and Motion poses are back (agent 2026-12-02), later edits kept.
-2. App: `mascot::paint` and the Home half-face draw the original art (SVG through `resvg`, or pre-rendered frames as M1 describes), checked side by side with screens 2–6, 12–14 and 1/15/16; the Motion triggers (M2) use the original animation frames.
+2. App: `mascot::paint` and the Home half-face draw the original art (SVG through `resvg`, or pre-rendered frames as M1 describes), checked side by side with screens 2–6, 12–14 and 1/15/16; the Motion triggers (M2) use the original animation frames (M2 was dropped on 2026-12-04, so the app draws the stills only).
 3. The Home tomato timer is drawn from the original dial art with "25 min" in Gaegu Bold 24 white, as screen 1 shows.
 4. Gaegu Bold is back in `assets/fonts/` with its licence (done 2026-12-02); `tokens.json` gets `font.family.hand` and `typography.dial` back on Gaegu; tokens.md and the drift test follow.
 5. Policy: `AGENTS.md`, `design/AGENTS.md`, `CONTRIBUTING.md`, `.gitignore` and `.githooks/pre-commit` no longer block `design/illustrations/`, `design/traces/` and the art-name check; `design/private/` stays ignored as a backup. The art files the app embeds are committed.

@@ -15,10 +15,10 @@ brush (P1). It must never be traced from, or derived from, the art in
 so that the state reads at a glance, without using anyone else's art.
 
 **Read first:** the placeholder R1 put on the Screens and Motion pages (the
-design reference for this story); `src/brush.rs`.
+design reference for this story); `src/ui/brush.rs`.
 
 **Acceptance criteria**
-1. `src/mascot.rs`: `pub enum Mood { Calm, Question, Worried, TimeUp, Rest }` and `pub fn paint(painter: &Painter, rect: Rect, mood: Mood, pose: Pose, look: Look)` where `pub struct Pose { squash: f32, leaf_tilt_deg: f32, eye_open: f32, face_dy: f32 }` and `Pose::REST` is the still pose.
+1. `src/ui/mascot.rs`: `pub enum Mood { Calm, Question, Worried, TimeUp, Rest }` and `pub fn paint(painter: &Painter, rect: Rect, mood: Mood, pose: Pose, look: Look)` where `pub struct Pose { squash: f32, leaf_tilt_deg: f32, eye_open: f32, face_dy: f32 }` and `Pose::REST` is the still pose.
 2. Drawing, inside `rect` (designed at 260 × 281 and scaled to fit):
    - body: an **outline only, never filled**: a hand-drawn Primary pen ring (width 4.0 at 260 px, scaled; measured from the design) around a slightly flattened circle (seed fixed per mood), with a thinner Primary-soft echo offset 4 px down-right on the right half; the window shows through inside;
    - two Ink leaves at the top (`brush::blob` leaf shapes), rotated by `leaf_tilt_deg` around the stem point;
@@ -52,7 +52,7 @@ same API.
 
 ---
 
-## M2 · Mascot playback and triggers · M
+## M2 · Mascot playback and triggers · M · dropped
 
 **Depends on:** M0, T2, S1. **Milestone:** M-F.
 
@@ -76,6 +76,25 @@ so that the state is clear without constant motion.
 2. Triggers (detected by comparing this frame's snapshot with the last one): Calm when Focus starts running or resumes; Question when Focus pauses; Worried when `warn` turns true; TimeUp when Break · Ready begins (phase end) — together with T4's flash; Rest when the break starts running. A new trigger replaces the running clip.
 3. While a clip plays, the UI requests repaints every 50 ms; otherwise the normal 250 ms cadence.
 4. With `settings.reduce_motion`, no clip plays (always `Pose::REST`), and fades and flashes use `motion::MICRO`.
+
+**Update 2026-12-03:** the mascot now loops each mood's 2 s key-pose timeline
+continuously while it is painted. This supersedes acceptance criteria 1–3:
+there is no one-shot clip, trigger table or hold. `paint` / `paint_half`
+advance the loop and request the 50 ms frames, and a mood change restarts the
+new loop at the rest pose. Criterion 4 still applies: Reduce motion holds the
+still. The trigger machinery (`Clip`, `trigger()`, `publish`) was removed. The
+tests and verify steps below describe the superseded one-shot behaviour; the
+current tests cover the loop.
+
+**Update 2026-12-04: animation removed.** The mascot does not animate at all.
+It shows the still pose of its current mood, exactly as the app drew it before
+any animation existed. This supersedes the 2026-12-03 loop and drops M2 as a
+whole. The API is `paint(painter, rect, mood, look, cache)` and
+`paint_half(painter, window_rect, look, cache)`: there is no `Pose`, `pose_at`,
+playback, trigger, key-pose table, 50 ms frame or `motion::MASCOT_CLIP`. The
+mood still follows the timer state, and painting the mascot requests no
+repaint. The four key poses stay under `assets/art/mascot/animations/` as
+design material; the app does not embed or draw them.
 
 **Tests:** trigger table from snapshot pairs; `pose_at` returns `REST` at 0 s and ≥ 2 s for every mood; reduce motion → always REST; repaint request interval while playing (check `ctx.repaint` requests via a counter in a test-only hook or by asserting the requested delay returned from a pure function).
 

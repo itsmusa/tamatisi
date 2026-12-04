@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Thanks for reporting. Please check the Troubleshooting section of the README first.
+      value: Thanks for reporting. Please check the Troubleshooting section of the README first, and run the manual QA checklist if the bug is about the window, pill or tray.
   - type: textarea
     id: what
     attributes:
@@ -30,11 +30,46 @@ body:
     validations:
       required: true
   - type: input
+    id: distribution
+    attributes:
+      label: Distribution and version
+      placeholder: Ubuntu 26.04
+    validations:
+      required: true
+  - type: input
     id: desktop
     attributes:
-      label: Distro and desktop
-      description: Include X11 or Wayland (XWayland), and the compositor or window manager.
-      placeholder: Ubuntu 26.04, GNOME 50 on Wayland (XWayland)
+      label: Desktop environment
+      placeholder: GNOME 50
+    validations:
+      required: true
+  - type: dropdown
+    id: session
+    attributes:
+      label: Session type
+      options:
+        - X11
+        - Wayland (XWayland)
+        - Unknown
+    validations:
+      required: true
+  - type: input
+    id: compositor
+    attributes:
+      label: Compositor (if known)
+      description: Leave blank if you do not know.
+      placeholder: Mutter, KWin, picom
+  - type: dropdown
+    id: scaling
+    attributes:
+      label: Display scaling
+      options:
+        - 100%
+        - 125%
+        - 150%
+        - 175%
+        - 200%
+        - Other
     validations:
       required: true
   - type: textarea

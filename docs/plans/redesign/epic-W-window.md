@@ -12,7 +12,7 @@ One native window, two modes (D1). Read context.md §6 first: the current
 **Story:** As a user, I want Tamatisi to open as a small desktop window, so that
 I can see my timer, tasks and stats together.
 
-**Read first:** `src/main.rs` (whole), `src/x11.rs` (`run`, `apply_hints`, `set_input_region`, `position_for`, `clamp`, tests), `src/ui.rs` (`UiState`, `show`), screens 1 and 19 in FigCraft.
+**Read first:** `src/main.rs` (whole), `src/platform/x11.rs` (`run`, `apply_hints`, `set_input_region`, `position_for`, `clamp`, tests), `src/ui/mod.rs` (`UiState`, `show`), screens 1 and 19 in FigCraft.
 
 **Acceptance criteria**
 1. With `settings.mode == Window` (the default), the app opens as a 483 × 640 logical px window: undecorated, transparent, X11 type **Normal** (D7), in the taskbar and Alt-Tab, **not** on top, and it accepts keyboard focus.

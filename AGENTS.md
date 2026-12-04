@@ -5,20 +5,28 @@ For contribution rules see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What this is
 
-Tamatisi is a small always-on-top Pomodoro timer for Linux, written only in
-Rust (`eframe`/`egui`, X11). A redesign is under way: a light theme for a small
-desktop window with hand-drawn icons, designed in FigCraft.
+Tamatisi is a small Pomodoro timer for Linux, written only in Rust
+(`eframe`/`egui`, X11). One native window opens as a 483 × 640 window or shrinks
+to a 56 px always-on-top pill. A redesign is built: light theme, tasks, stats,
+settings, a tray menu and a mascot that shows one still pose per mood.
+Glassmorphism is paused, so the surfaces draw the flat Solid look by default.
 
 ## Map
 
 | Path | What | Read more |
 |---|---|---|
-| `src/` | The app. 15 modules; `engine.rs` is the pure timer state machine | [docs/architecture.md](docs/architecture.md) |
-| `assets/` | Fonts, sounds and icons the binary embeds with `include_bytes!` | |
+| `src/` | The app, split into layers: `domain/` is the pure core, `store/` persists it, `ui/` draws Window and Pill mode, and `platform/` holds X11, tray, audio and session code | [docs/architecture.md](docs/architecture.md) |
+| `assets/` | Fonts, sounds, icons, mascot art and the tomato dial the binary embeds with `include_bytes!` | |
 | `design/` | Design system: tokens, icons, FigCraft file, tools, edit log | [design/README.md](design/README.md), [design/AGENTS.md](design/AGENTS.md) |
+| `docs/README.md` | Index of every document in `docs/`, by purpose | |
+| `docs/architecture.md` | Modules, modes, threads, state and files | |
 | `docs/decisions.md` | Product and design decisions, with reasons | |
-| `docs/plans/redesign/` | The redesign, built story by story. Start with its README | [docs/plans/redesign/README.md](docs/plans/redesign/README.md) |
-| `docs/workflows/` | Step-by-step guides: editing the FigCraft file, making icons | |
+| `docs/plans/redesign/` | Historical build plan, story by story. Start with its README | [docs/plans/redesign/README.md](docs/plans/redesign/README.md) |
+| `docs/workflows/` | Guides: editing the FigCraft file, making icons, contrast, manual QA | [docs/workflows/manual-qa.md](docs/workflows/manual-qa.md) |
+| `packaging/` | Desktop entry, AppStream metainfo, hicolor icons and their render script | [packaging/README.md](packaging/README.md) |
+| `THIRD-PARTY.md` | Font and crate licences; regenerate it when dependencies change (the command is inside) | |
+| `assets/PROVENANCE.md` | Per-asset source and licence. The two sounds are **UNKNOWN, maintainer must confirm** | |
+| `deny.toml`, `.editorconfig` | `cargo-deny` policy (not yet validated) and shared editor settings | |
 | `references/` | Third-party mock-ups, backups and previews. **Git-ignored. Local only** | |
 
 ## Commands
@@ -56,7 +64,12 @@ and `figcraft-cli`.
   time-dependent method takes `now: Instant`.
 - Never hold the engine mutex across a file write or a channel send.
 - Assets are embedded at compile time from `assets/`. No network access.
+- Accessibility is on: `accesskit` is an eframe feature, and every icon-only
+  button needs a label. `lib.rs` forces the X11 backend because `accesskit`
+  also enables winit's Wayland backend.
 - `bun run check` must pass before you finish.
+- Run [the manual QA checklist](docs/workflows/manual-qa.md) on a real desktop
+  for changes to the window, pill, tray, settings or sound.
 
 **Design**
 - Light theme, small desktop window. Not mobile.

@@ -9,9 +9,9 @@ Read this before starting any story. It applies to all of them.
 | `engine.rs` stays pure | No file, network, thread, channel or clock use inside `engine.rs`. Every time-dependent method takes `now: Instant` from the caller. Tests pass made-up `Instant`s |
 | Never hold a lock across I/O | Lock, change, **clone**, unlock, then write the file or send on a channel. Applies to the engine, settings, task and history mutexes. Clippy will not catch this; reviewers will |
 | Assets are embedded | Use `include_bytes!` / `include_str!` on files under `assets/`. The app never reads asset files at run time and never touches the network |
-| No magic values in UI code | Colours, sizes, radii, spacing, type and timings come from `src/theme.rs` (story F1). If a value is missing, add a token to `design/tokens.json` first, then to `theme.rs`, and add a row to `docs/decisions.md` |
+| No magic values in UI code | Colours, sizes, radii, spacing, type and timings come from `src/ui/theme.rs` (story F1). If a value is missing, add a token to `design/tokens.json` first, then to `theme.rs`, and add a row to `docs/decisions.md` |
 | Stick to the original design | The FigCraft designs are fixed. Never replace, restyle or "improve" art or UI, and never substitute a placeholder for original art. Be creative in the code (rendering, caching, animation, structure), not in the design. If something cannot be reproduced exactly, stop and ask |
-| Third-party material stays out | Never commit anything under `references/`, `design/traces/`, `design/illustrations/` or `design/private/`. Never import art from those folders into the tracked design file or into `assets/` |
+| Third-party material stays out | Never commit anything under `references/` or `design/private/`. `design/traces/` and `design/illustrations/` are the maintainer's original art and are committed (2026-12-02 decision). Never import third-party art into the tracked design file or into `assets/` |
 | Captions on panels use Text 2 | On Surface panels (cards, unfocused inputs, tabs on a card) secondary text is `TEXT_2`; `TEXT_3` fails AA there (tokens.md) |
 | English UI copy | All strings in the app are English. Copy comes from the FigCraft screens or this plan |
 | Errors never crash the app | Background threads log with `eprintln!` and keep going or stop quietly. No `unwrap()`/`expect()` on I/O, parsing or locks outside tests; recover poisoned locks with `unwrap_or_else(|p| p.into_inner())` as the existing code does |
@@ -69,7 +69,7 @@ For dates, build fixed values with `chrono::NaiveDate::from_ymd_opt(2026, 3, 29)
 
 ### UI interaction
 
-Follow the existing harness in `src/ui.rs` (`mod tests`, function `frame`):
+Follow the existing harness in `src/ui/mod.rs` (`mod tests`, function `frame`):
 
 ```rust
 fn frame(ctx: &egui::Context, /* state… */, time: f64, events: Vec<egui::Event>) -> Option<Action> {

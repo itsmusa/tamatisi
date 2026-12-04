@@ -13,10 +13,10 @@ phase-end flash, full-screen hide, saved position.
 **Story:** As a user with Tamatisi shrunk, I want a small glass pill with the
 time, so that I can glance at it while I work.
 
-**Read first:** FigCraft Pill page; `src/ui.rs` (today's pill: widths, hover hold, track glide).
+**Read first:** FigCraft Pill page; `src/ui/mod.rs` (today's pill: widths, hover hold, track glide).
 
 **Acceptance criteria**
-1. `src/pill.rs` draws the pill at (24, 24) inside the pill window: height `size::PILL_H` (56), `glass::pill` body, contents in a row with padding 8 left / 14 right and gap 10: ring (`size::PILL_RING` 40, F6 `ring`), a text column (time in `type_::HEADLINE` via `widgets::countdown`, optional state line in `type_::MICRO` `TEXT_2`), and the controls row (gap 4, 32 px round buttons).
+1. `src/ui/pill.rs` draws the pill at (24, 24) inside the pill window: height `size::PILL_H` (56), `glass::pill` body, contents in a row with padding 8 left / 14 right and gap 10: ring (`size::PILL_RING` 40, F6 `ring`), a text column (time in `type_::HEADLINE` via `widgets::countdown`, optional state line in `type_::MICRO` `TEXT_2`), and the controls row (gap 4, 32 px round buttons).
 2. Width hugs the contents and glides to the new width over `motion::WIDTH` with ease-out, like today's 172/236/210 widths.
 3. Ring progress = `1 − remaining / total` (0 when Ready), glided over `motion::WIDTH` like today's track.
 4. No task name ever appears on the pill.

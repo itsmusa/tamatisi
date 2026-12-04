@@ -11,7 +11,7 @@ S1 comes early (W1 needs it). S2–S4 make every setting editable in the app.
 **Story:** As a developer, I want the new settings stored safely and old files
 still read, so that upgrading never loses anyone's settings.
 
-**Read first:** `src/settings.rs` and its tests.
+**Read first:** `src/domain/settings.rs` (types and validation), `src/store/settings.rs` (JSON I/O) and their tests.
 
 **Acceptance criteria**
 1. `Settings` gains, all covered by the existing `#[serde(default)]` on the struct:
@@ -37,7 +37,7 @@ still read, so that upgrading never loses anyone's settings.
 **Story:** As a user, I want changes to focus and break length to apply without
 restarting.
 
-**Read first:** `src/engine.rs` (whole) and its tests.
+**Read first:** `src/domain/engine.rs` (whole) and its tests.
 
 **Acceptance criteria**
 1. `Engine::set_config(&mut self, cfg: Config)`: stores the config. If the engine is **Ready**, `remaining` becomes the new length of the current phase at once. If **Running** or **Paused**, the current phase keeps its length; the new lengths apply from the next phase. `idle_reset` applies immediately. No clock access.
@@ -80,7 +80,7 @@ the app.
 
 **Story:** As a user, I want the tray menu to match the new app.
 
-**Read first:** `src/tray.rs`.
+**Read first:** `src/platform/tray.rs`.
 
 **Acceptance criteria**
 1. Items in this order: **Open Tamatisi** (`AppEvent::OpenWindow` → switch to Window mode, show, focus), **Settings…** (`AppEvent::OpenSettingsScreen` → Window mode on Settings), separator, **Sound** ✓, **Start with Linux** ✓, **Hide in fullscreen** ✓, **Reset pill position**, **Open settings file**, separator, **Quit**.

@@ -8,7 +8,7 @@
 | Timer only | Timer, **tasks** (today's to-do and completed), **stats** (last 7 days), **settings** screen |
 | Dark smoked glass; Inter and JetBrains Mono | Light, warm, **hand-drawn**, **frosted** look; Montserrat ExtraBold and Nunito Sans |
 | Geometric shapes | Wobbly pen-stroke outlines, rings and buttons (Rust port of `design/tools/brush.py`) |
-| No mascot | A **placeholder** tomato mascot with five moods and a one-shot reaction each |
+| No mascot | A tomato mascot with five moods, each shown as a still pose |
 | Settings through the tray and `settings.json` only | Settings screen, tray kept |
 
 **The timer engine does not change.** Two phases (Focus, Break), three
@@ -60,7 +60,7 @@ propose a replacement; do not drift.
 | D5 | **Glass adapts to the desktop**: Frost (compositor present; more opaque fills because nothing blurs) or Solid (no compositor). KDE blur is later | Only KWin offers blur; GNOME, the maintainer's desktop, never blurs |
 | D6 | **User data** in `$XDG_DATA_HOME/tamatisi/` (`dirs::data_dir()`): `tasks.json` (atomic rewrite) and `history.jsonl` (append-only) | Settings stay in `~/.config`; user data belongs in the data dir; appends cannot corrupt earlier lines |
 | D7 | **Window mode is a normal, focusable window** (taskbar, Alt-Tab, not on top). **Pill mode** adds the states *above*, *sticky*, *skip taskbar*, *skip pager* and sets the WM input hint to "no focus". The X11 window type is **Normal in both modes** | Window managers do not reliably accept a window-type change after the window is mapped, so the pill's behaviour comes from `_NET_WM_STATE` and `WM_HINTS`, which can change at any time |
-| D8 | **`src/theme.rs` written by hand**, guarded by a test that compares it with `design/tokens.json` | Readable constants, no build script, no drift |
+| D8 | **`src/ui/theme.rs` written by hand**, guarded by a test that compares it with `design/tokens.json` | Readable constants, no build script, no drift |
 | D9 | **`chrono`** 0.4.45 (features `clock`, `serde`) for local dates | "Today" and per-day stats need the local time zone |
 
 Approved new crates: `resvg` (and the `tiny-skia` it re-exports) and `chrono`.
@@ -76,7 +76,7 @@ Pick the newest versions that build with the current toolchain and `eframe 0.37`
 | P4 | Only the pill stays on top (D7) |
 | P5 | Right-click on the pill opens a menu: **Expand**, **Settings…**, **Quit** |
 | P6 | **See all** on the Home task card opens the Tasks screen |
-| P7 | **Reduce motion** setting: the mascot stays still; fades and flashes shorten to 120 ms |
+| P7 | **Reduce motion** setting: fades and flashes shorten to 120 ms; the mascot stays still with or without it since 2026-12-04 |
 | P8 | **Tasks are for today only.** Unfinished tasks from earlier days roll over to today. No week strip, no calendar |
 | P9 | **Stats show the last 7 days only** |
 | P10 | **Gaegu is dropped**; the dial label uses `typography.dial` = Montserrat ExtraBold 24 |
@@ -138,7 +138,7 @@ Read the code itself too; these are the traps.
 | `widgets/` | new (F6) | `mod.rs` plus one file per widget |
 | `screens/` | new (W3, T*, K*, H3, S3) | `top_bar.rs`, `timer.rs`, `tasks.rs`, `stats.rs`, `settings.rs` |
 | `pill.rs` | new (PL*) | Pill layout, states and interaction (replaces the drawing in `ui.rs`) |
-| `mascot.rs` | new (M0, M2) | Placeholder mascot, moods, clip playback |
+| `mascot.rs` | new (M0; M2 dropped 2026-12-04) | Mascot art, moods, still drawing and cache |
 | `ui.rs` | change | `Mode`, `Screen`, `UiState`, `Action`, routing; shared `format()` |
 | `tasks.rs` | new (K1) | Task model, pure operations, load/save, writer thread |
 | `history.rs` | new (H1, H2) | Block records, load, writer thread, aggregation |

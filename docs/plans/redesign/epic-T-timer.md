@@ -12,7 +12,7 @@ The timer screen has two layouts, chosen from the engine snapshot every frame
 **Story:** As a user starting my day, I want to see the timer, a place to add a
 task and my list, so that I can pick what to focus on and start.
 
-**Read first:** FigCraft screens 1, 14, 15, 16; `src/ui.rs` `format()`.
+**Read first:** FigCraft screens 1, 14, 15, 16; `src/ui/mod.rs` `format()`.
 
 **Acceptance criteria**
 1. Layout (screen 1), in logical px inside the 483-wide window, content starting below the 56 px top bar: a left area showing the placeholder mascot's half-face (M0 `paint_half`, clipped by the window's left edge, vertically centred); a content column at x 200, width 259, gap 12, holding from top to bottom:
@@ -94,7 +94,7 @@ time, my current task and the controls, so that nothing distracts me.
 
 **Acceptance criteria**
 1. When the UI receives a flash (the existing `flash` slot), the window body glows once: an `ACCENT_SOFT` outer glow following `motion::flash_envelope` over `motion::FLASH` (600 ms; 120 ms with Reduce motion).
-2. The flash also triggers the mascot reaction for the new state (M2; until M2 exists, nothing).
+2. The flash does not drive the mascot: its still pose follows the snapshot's mood (M2 dropped 2026-12-04).
 3. Sound is unchanged (the audio thread already plays it).
 
 **Tests:** existing `motion.rs` tests still pass; a flash sets `flash_until` and is cleared after the duration.

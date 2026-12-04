@@ -1,6 +1,6 @@
 # Tokens and their Rust names
 
-`design/tokens.json` is the source of truth. `src/theme.rs` mirrors it (F1),
+`design/tokens.json` is the source of truth. `src/ui/theme.rs` mirrors it (F1),
 and a unit test fails when they differ. Use these names in code. Design docs
 and FigCraft use the short names in the last column.
 
@@ -26,6 +26,7 @@ and FigCraft use the short names in the last column.
 | `color.data.neutral` / `highlight` | `DATA_NEUTRAL` / `DATA_HIGHLIGHT` | **Text 3** (F1 fixes it from slate-400) / Primary | Chart bars |
 | `color.bg.window-frost` | `WINDOW_FROST` | `#EDE8E6FC` (window at 98.8 %) | Frost look |
 | `color.bg.panel-frost` | `PANEL_FROST` | `#D3CCC5FF` (solid: captions must pass AA) | Frost look |
+| `color.bg.panel-solid` | `PANEL_SOLID` | `#DFD9D4` (panel glass: Surface 55 % over Bg) | Solid look, flat panels |
 | `color.bg.glass-frost` | `PILL_FROST` | `#FFFFFFE6` (paper at 90 %) | Frost look |
 | `color.bg.glass`, `window-glass`, `panel-glass` | `PILL_BLUR`, `WINDOW_BLUR`, `PANEL_BLUR` | 50 %, 80 %, 55 % | Not used until the KDE blur look ([later.md](later.md)) |
 
@@ -58,7 +59,7 @@ with a `font_id()` helper.
 |---|---|---|
 | `space.xs … xxl` | `theme::space::XS, S, M, L, XL, XXL` | 4, 8, 12, 16, 24, 32 |
 | `radius.s / m / l / window / full` | `theme::radius::S, M, L, WINDOW, FULL` | 6, 10, 16, 12, 999 |
-| `icon.size.s / m / l` | `theme::icon::S, M, L` | 16, 20, 24 |
+| `icon.size.s / m / l / xl` | `theme::icon::S, M, L, XL` | 16, 20, 24, 28 — xl is the 64 px button's Play/Pause (screens 1, 2, 5, 15) |
 | `size.window.width / height` | `theme::size::WINDOW_W, WINDOW_H` | 483, 640 |
 | (P15) | `theme::size::WINDOW_MIN_H` | 520 — add as `size.window.min-height` |
 | `size.pill.height / ring` | `theme::size::PILL_H, PILL_RING` | 56, 40 |
@@ -66,7 +67,15 @@ with a `font_id()` helper.
 | `size.control.stepper` | `theme::size::STEPPER` | 24 |
 | `size.control.round` | `theme::size::ROUND` | 32 — top bar and pill buttons |
 | `size.top-bar.height` | `theme::size::TOP_BAR_H` | 56 |
+| `size.settings.body-ink-drop` | `theme::size::SETTINGS_BODY_INK_DROP` | 1 — measured on screen 19 · Settings |
+| `size.stats.tick-gap` | `theme::size::STATS_TICK_GAP` | 6 — measured on screen 11 · Stats · This week |
 | `shadow.raised` | `theme::shadow::RAISED` (`epaint::Shadow`) | Ink 15 %, offset 0/8, blur 24 |
+
+## Opacity
+
+| Token | Rust (`theme::opacity::…`) | Value |
+|---|---|---|
+| `opacity.strike` | `STRIKE` | 0.5 — done-task title strike in Text 2 (screen 8) |
 
 ## Motion (new group, added in F1)
 
@@ -86,7 +95,6 @@ these values, which are today's constants in `ui.rs` plus the new ones:
 | `motion.armed` | `ARMED` | 2000 | Stop armed window |
 | `motion.hover-hold` | `HOVER_HOLD` | 100 | Keep pill controls after the pointer leaves |
 | `motion.double-click` | `DOUBLE_CLICK` | 400 | Double-click on the pill |
-| `motion.mascot-clip` | `MASCOT_CLIP` | 2000 | One mascot reaction |
 
 ## Not used in the app
 
