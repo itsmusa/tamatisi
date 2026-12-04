@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The component and developer IDs are provisional: io.github.itsmusa.Tamatisi
+  assumes the maintainer controls the itsmusa.github.io domain, the convention
+  for GitHub-hosted apps. The maintainer must confirm them before release.
+  The desktop entry stays tamatisi.desktop; <launchable> names that file so
+  AppStream does not require the component ID and desktop file to match.
+  The uppercase "Tamatisi" in the ID is intentional: appstreamcli's pedantic
+  mode warns about it (cid-contains-uppercase-letter), but the ID is kept as the
+  maintainer chose it. Suppress that pedantic warning deliberately, not by
+  accident.
+-->
+<component type="desktop-application">
+  <!-- Intentional uppercase ID; see the note above (R17). -->
+  <id>io.github.itsmusa.Tamatisi</id>
+  <name>Tamatisi</name>
+  <summary>A tiny Pomodoro timer for Linux, written in Rust</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Tamatisi is a small Pomodoro timer for Linux. In Window mode it is a 483 × 640 window with Timer, Tasks, Stats and Settings screens. Mini shrinks it to a 56 px pill that floats above your windows, stays out of the taskbar and Alt-Tab, and does not take keyboard focus.</p>
+    <p>It runs a 25-minute focus session and a 5-minute break, and never starts the next phase by itself: you choose when to continue. It works offline: fonts, icons, mascot art and sounds are built into the binary, and the app makes no network requests.</p>
+  </description>
+  <launchable type="desktop-id">tamatisi.desktop</launchable>
+  <url type="homepage">https://github.com/itsmusa/tamatisi</url>
+  <url type="bugtracker">https://github.com/itsmusa/tamatisi/issues</url>
+  <developer id="io.github.itsmusa">
+    <name>Msawenkosi Magwaza</name>
+  </developer>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.2.0" date="2026-12-04">
+      <description>
+        <p>The redesigned Tamatisi: a light 483 × 640 window with Timer, Tasks, Stats and Settings screens, a 56 px pill, a tray menu, tasks with pomodoro counts, a weekly stats view and a still mascot. Glassmorphism is off by default.</p>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-11-15"/>
+  </releases>
+  <provides>
+    <binary>tamatisi</binary>
+  </provides>
+</component>

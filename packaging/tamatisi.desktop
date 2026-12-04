@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tamatisi
+Comment=A small hand-drawn Pomodoro timer
+Exec=tamatisi
+Icon=tamatisi
+Terminal=false
+Categories=Utility;
+StartupWMClass=tamatisi

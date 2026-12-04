@@ -1,0 +1,39 @@
+# cargo-deny configuration for Tamatisi.
+#
+# This file was written by hand without cargo-deny installed, so it has not
+# been validated. Run `cargo deny check` once cargo-deny is available.
+#
+# The allow list covers the licences declared by the packages in Cargo.lock.
+# Licences that only appear as an alternative in an OR expression (GPL-2.0-only
+# in `self_cell`, LGPL-2.1-or-later in `r-efi`) are not listed.
+
+[advisories]
+version = 2
+yanked = "warn"
+
+[licenses]
+version = 2
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MIT",
+    "MPL-2.0",
+    "OFL-1.1",
+    "Ubuntu-font-1.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.93
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
